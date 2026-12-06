@@ -5,7 +5,7 @@ from core.utils.get_ifaces import get_ifaces
 
 get_interfaces_bp = Blueprint("get_interfaces", __name__, url_prefix="/api")
 
-@get_interfaces_bp.route("/get_interfaces/", methods=["GET"])
+@get_interfaces_bp.route("/get-interfaces/", methods=["GET"])
 @get_interfaces_bp.response(200, GetInterfacesSchema)
 def get_interfaces():
     """

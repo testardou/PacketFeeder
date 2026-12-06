@@ -13,7 +13,7 @@ def replay_loop(packets, iface, sid):
     replay_loop_common(packets, iface, sid, mode="fastest", emit_progress=True)
 
 
-@replay_fastest_bp.route("/replay_fastest/", methods=["POST"])
+@replay_fastest_bp.route("/replay-fastest/", methods=["POST"])
 @replay_fastest_bp.response(200, ReplayResponseSchema)
 def replay_fastest():
     """

@@ -6,9 +6,3 @@ class ReplayResponseSchema(Schema):
     message = fields.String(required=True)
     packet_count = fields.Int(required=True)
     mode = fields.String(required=True)
-
-
-class ErrorSchema(Schema):
-    """Schema for error responses."""
-    error = fields.String(required=True)
-

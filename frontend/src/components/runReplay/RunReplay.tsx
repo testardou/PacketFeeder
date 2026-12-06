@@ -82,9 +82,9 @@ export const RunReplay = ({
   const runMutation = useMutation({
     mutationFn: async (file: string) => {
       const urls: Record<string, string> = {
-        realTime: "replay_realtime",
-        fast: "replay_faster",
-        fastest: "replay_fastest",
+        realTime: "replay-realtime",
+        fast: "replay-faster",
+        fastest: "replay-fastest",
         step: "replay-step",
       };
       const formData = new FormData();

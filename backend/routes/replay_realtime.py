@@ -13,7 +13,7 @@ def replay_loop(packets, iface, sid):
     replay_loop_common(packets, iface, sid, mode="realtime", emit_progress=True)
 
 
-@replay_realtime_bp.route("/replay_realtime/", methods=["POST"])
+@replay_realtime_bp.route("/replay-realtime/", methods=["POST"])
 @replay_realtime_bp.response(200, ReplayResponseSchema)
 def replay_realtime():
     """
