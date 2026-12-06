@@ -1,7 +1,7 @@
 from backend.config import UPLOAD_FOLDER, ALLOWED_EXTENSIONS
 from backend.schemas.pcap_files_schema import PcapFilesSchema
-from flask import current_app, jsonify
-from flask_smorest import Blueprint
+from flask import current_app
+from flask_smorest import Blueprint, abort
 from os import listdir
 from os.path import isfile, join
 
@@ -29,7 +29,7 @@ def get_pcap_files():
             and any(f.lower().endswith(ext) for ext in ALLOWED_EXTENSIONS)
         ]
         current_app.logger.info("Found %d PCAP files", len(pcap_files))
-        return jsonify({"files": pcap_files})
+        return {"files": pcap_files}
     except Exception as e:
         current_app.logger.error("Error listing PCAP files: %s", str(e))
-        return jsonify({"error": "Error listing PCAP files"}), 500
+        abort(500, message="Error listing PCAP files")

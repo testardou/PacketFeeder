@@ -239,7 +239,7 @@ export function TechniqueScenarioList({
 
       if (!res.ok) {
         const errorBody = await res.json().catch(() => ({}));
-        throw new Error(errorBody.error || `Server returned ${res.status}`);
+        throw new Error(errorBody.message || `Server returned ${res.status}`);
       }
 
       const blob = await res.blob();

@@ -1,12 +1,14 @@
 from backend.utils.validate_file_path import validate_file_path
-from flask_smorest import Blueprint
-from flask import current_app, request, jsonify
+from flask_smorest import Blueprint, abort
+from flask import current_app, request
+from backend.schemas.delete_pcap_file_schema import DeletePcapFileSchema
+
 import os
 
 delete_pcap_file_bp = Blueprint("delete_pcap_file", __name__, url_prefix="/api")
 
-@delete_pcap_file_bp.route("delete-pcap-file/", methods=["DELETE"])
-@delete_pcap_file_bp.response(200)
+@delete_pcap_file_bp.route("/delete-pcap-file/", methods=["DELETE"])
+@delete_pcap_file_bp.response(200, DeletePcapFileSchema)
 def delete_pcap_file():
     """
     Delete a PCAP file from the server.
@@ -29,7 +31,7 @@ def delete_pcap_file():
     
     if not file:
         current_app.logger.warning("No file parameter provided")
-        return jsonify({"error": "No file specified"}), 400
+        abort(400, message="No file specified")
     
     # Validate file path securely
     file_path, error = validate_file_path(file)
@@ -38,18 +40,18 @@ def delete_pcap_file():
 
     if not os.path.isfile(file_path):
         current_app.logger.warning("File not found: %s", file_path)
-        return jsonify({"error": "File not found"}), 404
+        abort(404)
     
     try:
         os.remove(file_path)
         current_app.logger.info("File deleted successfully: %s", file_path)
-        return jsonify({
+        return {
             "message": "File deleted successfully",
             "filename": file
-        }), 200
+        }
     except PermissionError:
         current_app.logger.error("Permission denied deleting file: %s", file_path)
-        return jsonify({"error": "Permission denied"}), 403
+        abort(403)
     except Exception as e:
         current_app.logger.error("Unexpected error deleting file %s: %s", file_path, str(e))
-        return jsonify({"error": "Internal server error"}), 500
+        abort(500)

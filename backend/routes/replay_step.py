@@ -1,12 +1,11 @@
 import logging
 from backend.replay.setup_request import setup_request
 from backend.schemas.replay_step import ReplayStepSchema
-from backend.schemas.replay_response import ErrorSchema
 from core.pcap.parse_packet import parse_packet
 from core.pcap.payload_packet import payload_packet
 from core.replay.send_pcap import send_pcap
-from flask import request, jsonify, current_app
-from flask_smorest import Blueprint
+from flask import request, current_app
+from flask_smorest import Blueprint, abort
 
 logger = logging.getLogger(__name__)
 
@@ -28,9 +27,6 @@ def calculate_indexes(index, total):
 
 @replay_step_bp.route("/replay-step/", methods=["POST"])
 @replay_step_bp.response(200, ReplayStepSchema)
-@replay_step_bp.response(400, ErrorSchema)
-@replay_step_bp.response(500, ErrorSchema)
-
 def replay_step():
     # Don't apply filter in step mode, as index is used for step-by-step navigation
     packets, iface, _ = setup_request(request, apply_filter=False)
@@ -51,31 +47,17 @@ def replay_step():
     except OSError as e:
         error_msg = f"Failed to send packet {index} on interface {iface}: {e}"
         current_app.logger.error(error_msg)
-        return jsonify({
-            "error": "Failed to send packet",
-            "message": str(e),
-            "index": index,
-            "iface": iface
-        }), 500
+        abort(500, message=error_msg)
     except ValueError as e:
         error_msg = f"Invalid parameters for sending packet {index}: {e}"
         current_app.logger.error(error_msg)
-        return jsonify({
-            "error": "Invalid parameters",
-            "message": str(e),
-            "index": index,
-            "iface": iface
-        }), 400
+        abort(400, message=error_msg)
     except Exception as e:
         error_msg = f"Unexpected error sending packet {index}: {e}"
         current_app.logger.error(error_msg, exc_info=True)
-        return jsonify({
-            "error": "Unexpected error",
-            "message": str(e),
-            "index": index
-        }), 500
-    
-    return jsonify({
+        abort(500, message=error_msg)
+
+    return {
         "message": "Replay started",
         "progress": progress,
         "index": index,
@@ -83,4 +65,4 @@ def replay_step():
         "size": len(packets[index]),
         "packet_count": len(packets),
         "parsed_packet": parsed_packets,
-    }), 200
+    }

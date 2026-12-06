@@ -1,5 +1,5 @@
-from flask import current_app, jsonify
-from flask_smorest import Blueprint
+from flask import current_app
+from flask_smorest import Blueprint, abort
 from backend.schemas.get_interfaces import GetInterfacesSchema
 from core.utils.get_ifaces import get_ifaces
 
@@ -22,7 +22,7 @@ def get_interfaces():
     try:
         interfaces = get_ifaces()
         current_app.logger.info("Found %d network interfaces", len(interfaces))
-        return jsonify({"interfaces": interfaces})
+        return {"interfaces": interfaces}
     except Exception as e:
         current_app.logger.error("Error getting interfaces: %s", str(e))
-        return jsonify({"error": "Error getting network interfaces"}), 500
+        abort(500, message="Error getting network interfaces")

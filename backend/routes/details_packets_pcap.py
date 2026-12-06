@@ -1,14 +1,14 @@
 from backend.utils.validate_file_path import validate_file_path_auto
 from backend.schemas.packet_details import PacketDetailsSchema
 from core.pcap.parse_packet import parse_packet
-from flask_smorest import Blueprint
-from flask import current_app, request, jsonify
+from flask_smorest import Blueprint, abort
+from flask import current_app, request
 from core.pcap.read_pcap import read_pcap
 
 details_packets_pcap_bp = Blueprint("details_packets_pcap", __name__, url_prefix="/api")
 
 
-@details_packets_pcap_bp.route("detail-packets-pcap/", methods=["GET"])
+@details_packets_pcap_bp.route("/detail-packets-pcap/", methods=["GET"])
 @details_packets_pcap_bp.response(200, PacketDetailsSchema(many=True))
 def details_packets_pcap():
     """
@@ -30,22 +30,21 @@ def details_packets_pcap():
 
     if not file:
         current_app.logger.warning("No file parameter provided")
-        return jsonify({"error": "No file specified"}), 400
+        abort(400, message="No file specified")
     
     # Validate file path securely (handles both UPLOAD_FOLDER files and mitre datasets)
     file_path, error = validate_file_path_auto(file)
     if error:
         return error
-    
     try:
         packets = read_pcap(file_path)
     except Exception as e:
         current_app.logger.error("Error reading PCAP file: %s", str(e))
-        return jsonify({"error": "Error reading PCAP file"}), 500
+        abort(500, message="Error reading PCAP file")
     
     if len(packets) == 0:
         current_app.logger.warning("Empty PCAP: %s", file_path)
-        return jsonify({"error": "Empty PCAP"}), 400
+        abort(400, message="Empty PCAP")
 
     packet_details = []
     first_timestamp = packets[0].time
@@ -56,4 +55,4 @@ def details_packets_pcap():
             parsed['timestamp'] -= first_timestamp
             packet_details.append(parsed)
     
-    return jsonify(packet_details)
+    return packet_details
