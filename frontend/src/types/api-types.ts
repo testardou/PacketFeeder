@@ -714,7 +714,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/get-interfaces/": {
+    "/api/interfaces": {
         parameters: {
             query?: never;
             header?: never;
@@ -744,7 +744,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["GetInterfaces"];
+                        "application/json": components["schemas"]["Interfaces"];
                     };
                 };
                 default: components["responses"]["DEFAULT_ERROR"];
@@ -1041,7 +1041,7 @@ export interface components {
         PacketPayload: {
             payload: string;
         };
-        GetInterfaces: {
+        Interfaces: {
             interfaces: string[];
         };
         ReplayResponse: {

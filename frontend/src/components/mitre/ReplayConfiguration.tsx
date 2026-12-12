@@ -44,7 +44,7 @@ export function ReplayConfiguration({
     useQuery<InterfacesType>({
       queryKey: ["interfaces"],
       queryFn: async () => {
-        const res = await fetch(`${API_CONFIG.API_BASE}/get-interfaces/`);
+        const res = await fetch(`${API_CONFIG.API_BASE}/interfaces`);
         if (!res.ok) {
           throw new Error("Erreur API");
         }
