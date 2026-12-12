@@ -7,7 +7,7 @@ from flask_smorest import Api
 from backend.pcaps.routes import pcaps_bp
 from backend.mitre.routes import mitre_bp
 from backend.scenarios.routes import scenarios_bp
-from backend.routes.get_interfaces import get_interfaces_bp
+from backend.interfaces.routes import interfaces_bp
 from backend.routes.replay_realtime import replay_realtime_bp
 from backend.routes.replay_faster import replay_faster_bp
 from backend.routes.replay_fastest import replay_fastest_bp
@@ -50,11 +50,9 @@ api = Api(app)
 api.register_blueprint(pcaps_bp)
 api.register_blueprint(mitre_bp)
 api.register_blueprint(scenarios_bp)
+api.register_blueprint(interfaces_bp)
 
-### GET ###
-api.register_blueprint(get_interfaces_bp)
-
-### POST ###
+### REPLAY ###
 api.register_blueprint(replay_realtime_bp)
 api.register_blueprint(replay_faster_bp)
 api.register_blueprint(replay_fastest_bp)

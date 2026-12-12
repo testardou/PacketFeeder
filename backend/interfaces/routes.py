@@ -1,12 +1,12 @@
 from flask import current_app
 from flask_smorest import Blueprint, abort
-from backend.schemas.get_interfaces import GetInterfacesSchema
+from backend.interfaces.schemas import GetInterfacesSchema
 from core.utils.get_ifaces import get_ifaces
 
-get_interfaces_bp = Blueprint("get_interfaces", __name__, url_prefix="/api")
+interfaces_bp = Blueprint("interfaces", __name__, url_prefix="/api")
 
-@get_interfaces_bp.route("/get-interfaces/", methods=["GET"])
-@get_interfaces_bp.response(200, GetInterfacesSchema)
+@interfaces_bp.route("/get-interfaces/", methods=["GET"])
+@interfaces_bp.response(200, GetInterfacesSchema)
 def get_interfaces():
     """
     Get list of available network interfaces.
