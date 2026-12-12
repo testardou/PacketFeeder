@@ -25,7 +25,7 @@ function toApiItems(items: ScenarioItem[]) {
 async function postScenarioInfos(
   items: ScenarioItem[],
 ): Promise<ScenarioInfosResponse> {
-  const res = await fetch(`${API_CONFIG.API_BASE}/scenario-infos/`, {
+  const res = await fetch(`${API_CONFIG.API_BASE}/scenarios/infos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ items: toApiItems(items) }),

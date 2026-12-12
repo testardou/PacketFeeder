@@ -16,7 +16,7 @@ from core.pcap.scenario_infos import scenario_infos
 scenarios_bp = Blueprint("scenarios", __name__, url_prefix="/api")
 
 
-@scenarios_bp.route("/scenario-infos/", methods=["POST"])
+@scenarios_bp.route("/scenarios/infos", methods=["POST"])
 def get_scenario_infos():
     """
     Return pcap_infos for each PCAP in the scenario, plus an aggregated "all" result.
@@ -68,7 +68,7 @@ def get_scenario_infos():
     return jsonify(result)
 
 
-@scenarios_bp.route("/import-scenario/", methods=["POST"])
+@scenarios_bp.route("/scenarios/import", methods=["POST"])
 def import_scenario():
     """
     Resolve an imported scenario by loading each technique + matching dataset.
@@ -107,7 +107,7 @@ def import_scenario():
     return jsonify(result)
 
 
-@scenarios_bp.route("/export-scenario/", methods=["POST"])
+@scenarios_bp.route("/scenarios/export", methods=["POST"])
 def export_scenario():
     """
     Build and return a scenario JSON file as a download.

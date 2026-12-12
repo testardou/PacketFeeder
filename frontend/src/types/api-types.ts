@@ -593,7 +593,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/scenario-infos/": {
+    "/api/scenarios/infos": {
         parameters: {
             query?: never;
             header?: never;
@@ -631,7 +631,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/import-scenario/": {
+    "/api/scenarios/import": {
         parameters: {
             query?: never;
             header?: never;
@@ -675,7 +675,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/export-scenario/": {
+    "/api/scenarios/export": {
         parameters: {
             query?: never;
             header?: never;

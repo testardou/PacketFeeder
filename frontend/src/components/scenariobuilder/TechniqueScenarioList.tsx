@@ -166,7 +166,7 @@ export function TechniqueScenarioList({
         throw new Error("Invalid scenario file: missing items array");
       }
 
-      const res = await fetch(`${API_CONFIG.API_BASE}/import-scenario/`, {
+      const res = await fetch(`${API_CONFIG.API_BASE}/scenarios/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: parsed.items }),
@@ -219,7 +219,7 @@ export function TechniqueScenarioList({
   const exportScenario = async () => {
     setIsExporting(true);
     try {
-      const res = await fetch(`${API_CONFIG.API_BASE}/export-scenario/`, {
+      const res = await fetch(`${API_CONFIG.API_BASE}/scenarios/export`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
