@@ -1,5 +1,10 @@
-from marshmallow import Schema, fields
+import os
 
+from marshmallow import Schema, fields, validate, validates, ValidationError
+from flask_smorest.fields import Upload
+from backend.config import ALLOWED_EXTENSIONS
+from backend.utils.parse_rewrite_json import parse_rewrite_json
+from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM
 
 class PcapFilesSchema(Schema):
     files = fields.List(fields.String(), required=True)
@@ -43,3 +48,45 @@ class PacketDetailsSchema(Schema):
 
 class PacketPayloadSchema(Schema):
     payload = fields.Str(required=True)
+
+class PcapUploadSchema(Schema):
+    file = Upload(required=True)
+
+    @validates('file')
+    def verif_pcap(self, file, **kwargs):
+        filename = file.filename
+        if not filename:
+            raise ValidationError("Empty Filename")
+
+        ext = os.path.splitext(filename)[1].lower()
+        if ext not in ALLOWED_EXTENSIONS:
+            raise ValidationError("Extension file not allowed")
+
+
+class RewriteRulesField(fields.String):
+    """
+    Champ de formulaire qui contient une liste JSON de règles,
+    par exemple '[{"old": "10.0.0.1", "new": "10.0.0.2"}]'.
+    Une fois chargé, il vaut un dict {ancien: nouveau}.
+    """
+
+    def _deserialize(self, value, attr, data, **kwargs):
+        texte = super()._deserialize(value, attr, data, **kwargs)
+        try:
+            return parse_rewrite_json(texte)
+        except (ValueError, TypeError, AttributeError):
+            # JSON invalide, règle sans "old"/"new", règle qui n'est pas un objet...
+            # Message générique : jamais le détail de l'exception au client
+            raise ValidationError("Invalid rewrite rules")
+
+
+class PcapRewriteSchema(Schema):
+    filename = fields.String(required=True, validate=validate.Length(min=1))
+
+    class Meta:
+        # Une règle optionnelle par clé du core (ip, mac, arp-ip...).
+        # include accepte les noms qui ne sont pas des noms Python valides, comme "arp-ip".
+        include = {cle: RewriteRulesField() for cle in REWRITE_KEY_TO_PARAM}
+        
+
+

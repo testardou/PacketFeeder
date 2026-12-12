@@ -44,7 +44,7 @@ def get_tactics():
         return jsonify({"error": "Error listing tactics"}), 500
 
 
-@mitre_bp.route("/mitre/tactics/<tactic_id>", methods=["GET"])
+@mitre_bp.route("/mitre/tactics/<string:tactic_id>", methods=["GET"])
 def get_tactic(tactic_id):
     """
     Get tactic data by MITRE ID.
@@ -291,20 +291,13 @@ def packets_dataset(technique_id, nom):
     return packet_details
 
 
-@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps/<nom>/packets/<index>/payload", methods=["GET"])
+@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps/<nom>/packets/<int:index>/payload", methods=["GET"])
 @mitre_bp.response(200, PacketPayloadSchema)
 def payload_dataset(technique_id, nom, index):
     """
     Get the payload of a specific packet of a PCAP dataset.
     """
     current_app.logger.info("Dataset payload request: %s %s, packet %s", technique_id, nom, index)
-
-    # TODO: remplacé par le schéma @bp.arguments(..., location="path")
-    try:
-        index = int(index)
-    except ValueError:
-        current_app.logger.warning("Invalid packet index: %s", index)
-        abort(400, message="Invalid packet index")
 
     file_path, error = _chemin_dataset(technique_id, nom)
     if error:

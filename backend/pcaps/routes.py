@@ -2,7 +2,7 @@ import os
 from os import listdir
 from os.path import isfile, join
 
-from flask import current_app, request, jsonify
+from flask import current_app, jsonify
 from flask_smorest import Blueprint, abort
 from scapy.utils import PcapWriter
 from werkzeug.utils import secure_filename
@@ -13,8 +13,9 @@ from backend.pcaps.schemas import (
     PacketPayloadSchema,
     PcapFilesSchema,
     PcapInfoSchema,
+    PcapRewriteSchema,
+    PcapUploadSchema,
 )
-from backend.utils.parse_rewrite_json import parse_rewrite_json
 from backend.utils.validate_file_path import (
     ensure_upload_folder_exists,
     validate_file_path,
@@ -60,7 +61,8 @@ def get_pcap_files():
 
 
 @pcaps_bp.route("/pcaps", methods=["POST"])
-def upload_pcap_file():
+@pcaps_bp.arguments(PcapUploadSchema, location='files')
+def upload_pcap_file(files):
     """
     Upload a PCAP file to the server.
 
@@ -71,28 +73,15 @@ def upload_pcap_file():
         201 with upload status and filename
 
     Raises:
-        400: If file is missing, empty, or invalid type
         409: If file already exists
+        422: If file is missing, has an empty name or an invalid extension (PcapUploadSchema)
         500: If upload fails
     """
     current_app.logger.info("Upload request received")
 
-    if "file" not in request.files:
-        current_app.logger.warning("No file in request")
-        return jsonify({"error": "Missing file"}), 400
-
-    file = request.files["file"]
-
-    if file.filename == "":
-        current_app.logger.warning("Empty filename in upload request")
-        return jsonify({"error": "Empty filename"}), 400
+    file = files["file"]
 
     original_name = secure_filename(file.filename)
-
-    ext = os.path.splitext(original_name)[1].lower()
-    if ext not in ALLOWED_EXTENSIONS:
-        current_app.logger.warning("Invalid file type: %s", ext)
-        return jsonify({"error": "Invalid file type"}), 400
 
     file_path = os.path.realpath(os.path.join(UPLOAD_FOLDER, original_name))
 
@@ -236,7 +225,7 @@ def details_packets_pcap(nom):
     return packet_details
 
 
-@pcaps_bp.route("/pcaps/<nom>/packets/<index>/payload", methods=["GET"])
+@pcaps_bp.route("/pcaps/<nom>/packets/<int:index>/payload", methods=["GET"])
 @pcaps_bp.response(200, PacketPayloadSchema)
 def packet_payload(nom, index):
     """
@@ -250,17 +239,10 @@ def packet_payload(nom, index):
         JSON response with packet payload in hex format
 
     Raises:
-        400: If file or index is invalid
-        404: If file not found or packet index out of range
+        400: If file name is invalid
+        404: If file not found, index not an integer (<int:index> doesn't match) or out of range
     """
     current_app.logger.info("Payload request received: %s, packet %s", nom, index)
-
-    # TODO: remplacé par le schéma @bp.arguments(..., location="path")
-    try:
-        index = int(index)
-    except ValueError:
-        current_app.logger.warning("Invalid packet index: %s", index)
-        abort(400, message="Invalid packet index")
 
     # Validate file path securely (UPLOAD_FOLDER only, datasets have their own routes in mitre/)
     file_path, error = validate_file_path(nom)
@@ -284,36 +266,32 @@ def packet_payload(nom, index):
 
 
 @pcaps_bp.route("/pcaps/<nom>/rewrites", methods=["POST"])
-def rewrite_pcap_file(nom):
+@pcaps_bp.arguments(PcapRewriteSchema, location="form")
+def rewrite_pcap_file(form, nom):
     """
     Rewrite an uploaded PCAP file with modified network fields, into a new file.
 
     Args:
+        form: validated form (PcapRewriteSchema): filename + rewrite rules already parsed to {old: new}
         nom: Name of the source PCAP file (path)
-        filename: Name for the new rewritten PCAP file (form data)
-        ip, mac, ipv6, etc.: JSON strings with rewrite mappings (form data)
 
     Returns:
         201 with rewrite status and the new filename
 
     Raises:
-        400: If parameters are missing or invalid
+        400: If source or output file name is invalid
         404: If source file not found
+        409: If the output file already exists
+        422: If filename is missing/empty or rewrite rules are invalid (PcapRewriteSchema)
         500: If rewrite fails
     """
     current_app.logger.info("Rewrite request received: %s", nom)
 
-    filename = request.form.get('filename', "")
-
-    if not filename or filename == "":
-        current_app.logger.warning("Empty filename parameter")
-        return jsonify({"error": "Empty filename"}), 400
-
+    # Les règles absentes du formulaire ne sont pas dans le dict
     rewrites = {}
     for key in REWRITE_KEY_TO_PARAM:
-        raw = request.form.get(key, "")
-        if raw:
-            rewrites[key] = parse_rewrite_json(raw)
+        if key in form:
+            rewrites[key] = form[key]
 
     rewrite_kwargs = build_rewrite_kwargs(rewrites)
 
@@ -326,6 +304,23 @@ def rewrite_pcap_file(nom):
         current_app.logger.warning("Source file not found: %s", file_path)
         return jsonify({"error": "Source file not found"}), 404
 
+    # Secure the output filename (checked before reading the source, which can be large)
+    secure_output_name = secure_filename(form["filename"])
+    if not secure_output_name:
+        # ex. "..", "///" ou un nom sans caractère latin : secure_filename renvoie ""
+        current_app.logger.warning("Output filename empty after securing: %r", form["filename"])
+        return jsonify({"error": "Invalid output filename"}), 400
+
+    if not secure_output_name.lower().endswith(".pcap"):
+        secure_output_name += ".pcap"
+
+    save_path = os.path.join(UPLOAD_FOLDER, secure_output_name)
+
+    # Never overwrite an existing file (the source itself included), same rule as the upload
+    if os.path.isfile(save_path):
+        current_app.logger.warning("Output file already exists: %s", save_path)
+        return jsonify({"error": "File already exists"}), 409
+
     try:
         packets = read_pcap(file_path)
     except Exception as e:
@@ -335,13 +330,6 @@ def rewrite_pcap_file(nom):
         packets,
         **rewrite_kwargs
     )
-
-    # Secure the output filename
-    secure_output_name = secure_filename(filename)
-    if not secure_output_name.lower().endswith(".pcap"):
-        secure_output_name += ".pcap"
-
-    save_path = os.path.join(UPLOAD_FOLDER, secure_output_name)
 
     try:
         writer = PcapWriter(

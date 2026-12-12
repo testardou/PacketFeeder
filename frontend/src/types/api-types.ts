@@ -50,8 +50,8 @@ export interface paths {
          *         201 with upload status and filename
          *
          *     Raises:
-         *         400: If file is missing, empty, or invalid type
          *         409: If file already exists
+         *         422: If file is missing, has an empty name or an invalid extension (PcapUploadSchema)
          *         500: If upload fails
          */
         post: {
@@ -61,8 +61,13 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["PcapUpload"];
+                };
+            };
             responses: {
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
@@ -218,7 +223,7 @@ export interface paths {
             header?: never;
             path: {
                 nom: string;
-                index: string;
+                index: number;
             };
             cookie?: never;
         };
@@ -232,8 +237,8 @@ export interface paths {
          *         JSON response with packet payload in hex format
          *
          *     Raises:
-         *         400: If file or index is invalid
-         *         404: If file not found or packet index out of range
+         *         400: If file name is invalid
+         *         404: If file not found, index not an integer (<int:index> doesn't match) or out of range
          */
         get: {
             parameters: {
@@ -241,7 +246,7 @@ export interface paths {
                 header?: never;
                 path: {
                     nom: string;
-                    index: string;
+                    index: number;
                 };
                 cookie?: never;
             };
@@ -281,16 +286,17 @@ export interface paths {
         /**
          * Rewrite an uploaded PCAP file with modified network fields, into a new file.
          * @description Args:
+         *         form: validated form (PcapRewriteSchema): filename + rewrite rules already parsed to {old: new}
          *         nom: Name of the source PCAP file (path)
-         *         filename: Name for the new rewritten PCAP file (form data)
-         *         ip, mac, ipv6, etc.: JSON strings with rewrite mappings (form data)
          *
          *     Returns:
          *         201 with rewrite status and the new filename
          *
          *     Raises:
-         *         400: If parameters are missing or invalid
+         *         400: If source or output file name is invalid
          *         404: If source file not found
+         *         409: If the output file already exists
+         *         422: If filename is missing/empty or rewrite rules are invalid (PcapRewriteSchema)
          *         500: If rewrite fails
          */
         post: {
@@ -302,8 +308,13 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/x-www-form-urlencoded": components["schemas"]["PcapRewrite"];
+                };
+            };
             responses: {
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
@@ -555,7 +566,7 @@ export interface paths {
             path: {
                 technique_id: string;
                 nom: string;
-                index: string;
+                index: number;
             };
             cookie?: never;
         };
@@ -567,7 +578,7 @@ export interface paths {
                 path: {
                     technique_id: string;
                     nom: string;
-                    index: string;
+                    index: number;
                 };
                 cookie?: never;
             };
@@ -1008,6 +1019,10 @@ export interface components {
         PcapFiles: {
             files: string[];
         };
+        PcapUpload: {
+            /** Format: binary */
+            file: string;
+        };
         Protocols: {
             macs: string[];
             ips: string[];
@@ -1041,6 +1056,16 @@ export interface components {
         PacketPayload: {
             payload: string;
         };
+        PcapRewrite: {
+            filename: string;
+            ip?: string;
+            mac?: string;
+            ipv6?: string;
+            "arp-ip"?: string;
+            dns?: string;
+            tcp?: string;
+            udp?: string;
+        };
         Interfaces: {
             interfaces: string[];
         };
@@ -1064,6 +1089,15 @@ export interface components {
     responses: {
         /** @description Default error response */
         DEFAULT_ERROR: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Unprocessable Content */
+        UNPROCESSABLE_CONTENT: {
             headers: {
                 [name: string]: unknown;
             };
