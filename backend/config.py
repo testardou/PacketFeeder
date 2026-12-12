@@ -12,15 +12,6 @@ UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(PCAPS_ROOT, "pcap_files"
 # Root folder for mitre definitions (tactics + techniques JSON)
 MITRE_ROOT = os.getenv("MITRE_ROOT", os.path.join(PROJECT_ROOT, "mitre"))
 
-TCP_FLAG_MAP = {
-    "S": "SYN",
-    "A": "ACK",
-    "F": "FIN",
-    "R": "RST",
-    "P": "PSH",
-    "U": "URG",
-}
-
 ALLOWED_EXTENSIONS = {".pcap", ".pcapng"}
 
 # Maximum file size for uploads (default: 1000MB)
