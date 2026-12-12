@@ -21,6 +21,22 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Applique les migrations une seule fois, puis s'arrête. Le backend ne démarre qu'après sa réussite :
+  # jamais d'application sur un schéma pas à jour, et une seule migration même avec plusieurs backends
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://packetfeeder:packetfeeder@localhost:5433/packetfeeder
+    depends_on:
+      db:
+        condition: service_healthy
+    # Même réseau que le backend : la base est sur localhost:5433
+    network_mode: host
+    restart: "no"
+
   backend:
     build:
       context: .
@@ -35,6 +51,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     network_mode: host
     volumes:
       - ./pcaps:/app/pcaps

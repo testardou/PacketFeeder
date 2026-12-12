@@ -6,6 +6,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY server.py .
+# Configuration d'Alembic (les migrations elles-mêmes sont dans backend/migrations/)
+COPY alembic.ini .
 COPY backend/ ./backend/
 COPY core/ ./core/
 
