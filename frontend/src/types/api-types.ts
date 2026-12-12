@@ -313,7 +313,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/get-tactics/": {
+    "/api/mitre/tactics": {
         parameters: {
             query?: never;
             header?: never;
@@ -345,19 +345,19 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/get-tactic/{tactic_file}": {
+    "/api/mitre/tactics/{tactic_id}": {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                tactic_file: string;
+                tactic_id: string;
             };
             cookie?: never;
         };
         /**
-         * Get tactic data by filename.
+         * Get tactic data by MITRE ID.
          * @description Args:
-         *         tactic_file: Name of the tactic JSON file
+         *         tactic_id: MITRE tactic ID (e.g., TA0006)
          *
          *     Returns:
          *         JSON response with tactic data
@@ -367,7 +367,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    tactic_file: string;
+                    tactic_id: string;
                 };
                 cookie?: never;
             };
@@ -384,7 +384,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/get-technique/{technique_id}": {
+    "/api/mitre/techniques/{technique_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -423,7 +423,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/get-technique-pcaps/{technique_id}": {
+    "/api/mitre/techniques/{technique_id}/pcaps": {
         parameters: {
             query?: never;
             header?: never;

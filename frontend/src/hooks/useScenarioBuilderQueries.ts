@@ -15,7 +15,7 @@ export function useScenarioBuilderQueries() {
   }>({
     queryKey: ["tactics"],
     queryFn: async () => {
-      const res = await fetch(`${API_CONFIG.API_BASE}/get-tactics/`);
+      const res = await fetch(`${API_CONFIG.API_BASE}/mitre/tactics`);
       if (!res.ok) throw new Error("Failed to load tactics");
       return res.json();
     },
@@ -25,8 +25,9 @@ export function useScenarioBuilderQueries() {
     queryKey: ["tactic", selectedTactic],
     queryFn: async () => {
       if (!selectedTactic) throw new Error("No tactic selected");
+      // "TA0006_credential_access.json" -> "TA0006" : l'API attend l'ID MITRE
       const res = await fetch(
-        `${API_CONFIG.API_BASE}/get-tactic/${selectedTactic}`,
+        `${API_CONFIG.API_BASE}/mitre/tactics/${selectedTactic.split("_")[0]}`,
       );
       if (!res.ok) throw new Error("Failed to load tactic");
       return res.json();
@@ -44,7 +45,7 @@ export function useScenarioBuilderQueries() {
         tacticData.techniques.map(async (techId) => {
           try {
             const res = await fetch(
-              `${API_CONFIG.API_BASE}/get-technique/${techId}`,
+              `${API_CONFIG.API_BASE}/mitre/techniques/${techId}`,
             );
             if (res.ok) {
               const data = await res.json();
@@ -66,7 +67,7 @@ export function useScenarioBuilderQueries() {
     queryFn: async () => {
       if (!selectedTechnique) throw new Error("No technique selected");
       const res = await fetch(
-        `${API_CONFIG.API_BASE}/get-technique/${selectedTechnique}`,
+        `${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}`,
       );
       if (!res.ok) throw new Error("Failed to load technique");
       return res.json();
@@ -80,7 +81,7 @@ export function useScenarioBuilderQueries() {
       queryFn: async () => {
         if (!selectedTechnique) throw new Error("No technique selected");
         const res = await fetch(
-          `${API_CONFIG.API_BASE}/get-technique-pcaps/${selectedTechnique}`,
+          `${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}/pcaps`,
         );
         if (!res.ok) throw new Error("Failed to load PCAP datasets");
         return res.json();

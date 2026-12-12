@@ -18,7 +18,7 @@ from core.pcap.read_pcap import read_pcap
 mitre_bp = Blueprint("mitre", __name__, url_prefix="/api")
 
 
-@mitre_bp.route("/get-tactics/", methods=["GET"])
+@mitre_bp.route("/mitre/tactics", methods=["GET"])
 def get_tactics():
     """
     Get list of available tactics.
@@ -44,48 +44,49 @@ def get_tactics():
         return jsonify({"error": "Error listing tactics"}), 500
 
 
-@mitre_bp.route("/get-tactic/<tactic_file>", methods=["GET"])
-def get_tactic(tactic_file):
+@mitre_bp.route("/mitre/tactics/<tactic_id>", methods=["GET"])
+def get_tactic(tactic_id):
     """
-    Get tactic data by filename.
-    
+    Get tactic data by MITRE ID.
+
     Args:
-        tactic_file: Name of the tactic JSON file
-    
+        tactic_id: MITRE tactic ID (e.g., TA0006)
+
     Returns:
         JSON response with tactic data
     """
-    current_app.logger.info("Get tactic request: %s", tactic_file)
-    
+    current_app.logger.info("Get tactic request: %s", tactic_id)
+
     try:
-        # Security: ensure filename is safe
-        tactic_file = os.path.basename(tactic_file)
-        if not tactic_file.endswith(".json"):
-            return jsonify({"error": "Invalid file format"}), 400
-        
-        tactic_path = os.path.join(MITRE_ROOT, "tactics", tactic_file)
-        
-        if not os.path.isfile(tactic_path):
+        # TODO: remplacé par le schéma @bp.arguments(..., location="path")
+        tactic_id = tactic_id.upper().strip()
+        if not re.match(r'^TA\d+$', tactic_id):
+            return jsonify({"error": "Invalid tactic ID format"}), 400
+
+        # Le fichier est trouvé dans le dossier (TA0006_credential_access.json) :
+        # on n'ouvre jamais un chemin construit à partir de l'URL
+        tactics_dir = os.path.join(MITRE_ROOT, "tactics")
+        tactic_files = sorted(
+            f for f in os.listdir(tactics_dir)
+            if f.startswith(tactic_id + "_") and f.endswith(".json")
+        )
+
+        if not tactic_files:
             return jsonify({"error": "Tactic not found"}), 404
-        
-        # Ensure file is within tactics directory (prevent path traversal)
-        tactics_dir = os.path.realpath(os.path.join(MITRE_ROOT, "tactics"))
-        if not os.path.realpath(tactic_path).startswith(tactics_dir + os.sep):
-            return jsonify({"error": "Invalid file path"}), 400
-        
-        with open(tactic_path, "r") as f:
+
+        with open(os.path.join(tactics_dir, tactic_files[0]), "r") as f:
             tactic_data = json.load(f)
-        
+
         return jsonify(tactic_data)
     except json.JSONDecodeError:
-        current_app.logger.error("Invalid JSON in tactic file: %s", tactic_file)
+        current_app.logger.error("Invalid JSON in tactic file: %s", tactic_id)
         return jsonify({"error": "Invalid JSON file"}), 400
     except Exception as e:
         current_app.logger.error("Error reading tactic: %s", str(e))
         return jsonify({"error": "Error reading tactic"}), 500
 
 
-@mitre_bp.route("/get-technique/<technique_id>", methods=["GET"])
+@mitre_bp.route("/mitre/techniques/<technique_id>", methods=["GET"])
 def get_technique(technique_id):
     """
     Get technique data by ID.
@@ -139,7 +140,7 @@ def get_technique(technique_id):
         return jsonify({"error": "Error reading technique"}), 500
 
 
-@mitre_bp.route("/get-technique-pcaps/<technique_id>", methods=["GET"])
+@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps", methods=["GET"])
 def get_technique_pcaps(technique_id):
     """
     Get PCAP datasets for a specific technique.
