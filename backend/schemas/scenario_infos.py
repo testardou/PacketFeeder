@@ -1,5 +1,5 @@
 from marshmallow import Schema, fields
-from backend.schemas.infos_pcap import PcapInfoSchema
+from backend.pcaps.schemas import PcapInfoSchema
 
 
 class ScenarioItemSchema(Schema):
