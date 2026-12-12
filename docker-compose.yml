@@ -1,4 +1,26 @@
 services:
+  db:
+    image: postgres:16.4
+    environment:
+      # Identifiants de développement uniquement : en production, ils viendraient d'un secret
+      POSTGRES_USER: packetfeeder
+      POSTGRES_PASSWORD: packetfeeder
+      POSTGRES_DB: packetfeeder
+    # 5433 côté machine : le 5432 est pris par un Postgres de test.
+    # 127.0.0.1 : la base n'est joignable que depuis la machine, pas depuis le réseau
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Volume nommé : les données survivent à "docker compose down" (pas à "down -v")
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # "prête" = Postgres accepte les connexions, pas seulement "conteneur démarré"
+      test: ["CMD-SHELL", "pg_isready -U packetfeeder -d packetfeeder"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   backend:
     build:
       context: .
@@ -8,6 +30,11 @@ services:
     environment:
       PCAPS_ROOT: /app/pcaps
       MITRE_ROOT: /app/mitre
+      # Réseau de l'hôte : la base est joignable sur localhost, via le port publié 5433
+      DATABASE_URL: postgresql+psycopg://packetfeeder:packetfeeder@localhost:5433/packetfeeder
+    depends_on:
+      db:
+        condition: service_healthy
     network_mode: host
     volumes:
       - ./pcaps:/app/pcaps
@@ -27,3 +54,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+volumes:
+  pgdata:

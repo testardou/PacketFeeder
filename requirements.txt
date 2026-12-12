@@ -8,3 +8,6 @@ tqdm
 rich
 cmd2
 gunicorn
+sqlalchemy>=2
+psycopg[binary]
+alembic
