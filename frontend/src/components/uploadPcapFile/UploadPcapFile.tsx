@@ -33,7 +33,7 @@ export const UploadPcapFile = ({
       const formData = new FormData();
       formData.append("file", file ?? "");
 
-      const res = await fetch(`${API_CONFIG.API_BASE}/upload-pcap-file/`, {
+      const res = await fetch(`${API_CONFIG.API_BASE}/pcaps`, {
         method: "POST",
         body: formData,
       });

@@ -2,7 +2,7 @@ import type { PacketDetailsType, ReplayStepType } from "@/types/types";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Search, X } from "lucide-react";
-import { API_CONFIG } from "@/config/api";
+import { pcapUrl } from "@/config/api";
 
 import {
   flexRender,
@@ -75,7 +75,7 @@ export const PcapDetailsTable = ({
   const packetPayloadMutation = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(
-        `${API_CONFIG.API_BASE}/packet-payload?id=${id}&file=${selectedFile}`,
+        `${pcapUrl(selectedFile ?? "")}/packets/${id}/payload`,
       );
 
       if (!res.ok) throw new Error("Erreur API");

@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/get-pcap-files/": {
+    "/api/pcaps": {
         parameters: {
             query?: never;
             header?: never;
@@ -41,29 +41,20 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/get-interfaces/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
         /**
-         * Get list of available network interfaces.
-         * @description Returns:
-         *         JSON response with list of interface names
+         * Upload a PCAP file to the server.
+         * @description Args:
+         *         file: PCAP file to upload (multipart/form-data)
+         *
+         *     Returns:
+         *         201 with upload status and filename
          *
          *     Raises:
-         *         500: If error getting interfaces
+         *         400: If file is missing, empty, or invalid type
+         *         409: If file already exists
+         *         500: If upload fails
          */
-        get: {
+        post: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -72,43 +63,34 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["GetInterfaces"];
-                    };
-                };
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/infos-pcap/": {
+    "/api/pcaps/{nom}": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                nom: string;
+            };
             cookie?: never;
         };
         /**
-         * Get general information about a PCAP file.
+         * Get general information about an uploaded PCAP file.
          * @description Args:
-         *         file: Name of the PCAP file (query parameter)
+         *         nom: Name of the PCAP file (path)
          *
          *     Returns:
          *         JSON response with PCAP information
          *
          *     Raises:
-         *         400: If file is missing or invalid
+         *         400: If file is invalid
          *         404: If file not found
          *         500: If error reading PCAP
          */
@@ -116,7 +98,9 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    nom: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -135,29 +119,65 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete a PCAP file from the server.
+         * @description Args:
+         *         nom: Name of the file to delete (path)
+         *
+         *     Returns:
+         *         204, no content
+         *
+         *     Raises:
+         *         400: If file is invalid
+         *         404: If file not found
+         *         403: If permission denied
+         *         500: If deletion fails
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    nom: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/detail-packets-pcap/": {
+    "/api/pcaps/{nom}/packets": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                nom: string;
+            };
             cookie?: never;
         };
         /**
-         * Get detailed information about all packets in a PCAP file.
+         * Get detailed information about all packets in an uploaded PCAP file.
          * @description Args:
-         *         file: Name of the PCAP file (query parameter)
+         *         nom: Name of the PCAP file (path)
          *
          *     Returns:
          *         JSON response with list of packet details
          *
          *     Raises:
-         *         400: If file is missing or invalid
+         *         400: If file is invalid
          *         404: If file not found
          *         500: If error reading PCAP
          */
@@ -165,7 +185,9 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    nom: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -190,31 +212,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/packet-payload/": {
+    "/api/pcaps/{nom}/packets/{index}/payload": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                nom: string;
+                index: string;
+            };
             cookie?: never;
         };
         /**
-         * Get the payload of a specific packet from a PCAP file.
+         * Get the payload of a specific packet from an uploaded PCAP file.
          * @description Args:
-         *         file: Name of the PCAP file (query parameter)
-         *         id: Packet index (0-based, query parameter)
+         *         nom: Name of the PCAP file (path)
+         *         index: Packet index (0-based, path)
          *
          *     Returns:
          *         JSON response with packet payload in hex format
          *
          *     Raises:
-         *         400: If file or id is missing or invalid
+         *         400: If file or index is invalid
          *         404: If file not found or packet index out of range
          */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    nom: string;
+                    index: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -233,6 +261,52 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pcaps/{nom}/rewrites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nom: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rewrite an uploaded PCAP file with modified network fields, into a new file.
+         * @description Args:
+         *         nom: Name of the source PCAP file (path)
+         *         filename: Name for the new rewritten PCAP file (form data)
+         *         ip, mac, ipv6, etc.: JSON strings with rewrite mappings (form data)
+         *
+         *     Returns:
+         *         201 with rewrite status and the new filename
+         *
+         *     Raises:
+         *         400: If parameters are missing or invalid
+         *         404: If source file not found
+         *         500: If rewrite fails
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    nom: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -377,6 +451,302 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mitre/techniques/{technique_id}/pcaps/{nom}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                technique_id: string;
+                nom: string;
+            };
+            cookie?: never;
+        };
+        /** Get general information about a PCAP dataset of a technique. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    technique_id: string;
+                    nom: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PcapInfo"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mitre/techniques/{technique_id}/pcaps/{nom}/packets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                technique_id: string;
+                nom: string;
+            };
+            cookie?: never;
+        };
+        /** Get detailed information about all packets of a PCAP dataset. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    technique_id: string;
+                    nom: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PacketDetails"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mitre/techniques/{technique_id}/pcaps/{nom}/packets/{index}/payload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                technique_id: string;
+                nom: string;
+                index: string;
+            };
+            cookie?: never;
+        };
+        /** Get the payload of a specific packet of a PCAP dataset. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    technique_id: string;
+                    nom: string;
+                    index: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PacketPayload"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-infos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return pcap_infos for each PCAP in the scenario, plus an aggregated "all" result.
+         * @description Expects JSON body:
+         *     {
+         *         "items": [
+         *             {"type": "pcap", "pcap_file": "path/to/file.pcap"},
+         *             {"type": "sleep", "duration": 5},
+         *             ...
+         *         ]
+         *     }
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import-scenario/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve an imported scenario by loading each technique + matching dataset.
+         * @description Expects JSON body:
+         *     {
+         *         "items": [
+         *             {"type": "sleep", "duration": 5},
+         *             {"type": "pcap", "techniqueId": "T1003.001", "tacticId": "TA0006", "file_path": "pcaps/..."},
+         *             ...
+         *         ]
+         *     }
+         *
+         *     Returns:
+         *     {
+         *         "items": [...resolved items...],
+         *         "missing": [...techniqueIds not found...]
+         *     }
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/export-scenario/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build and return a scenario JSON file as a download.
+         * @description Expects JSON body:
+         *     {
+         *         "name": "my-scenario",
+         *         "items": [
+         *             {"type": "sleep", "duration": 5},
+         *             {"type": "pcap", "techniqueId": "T1003.001", "tacticId": "TA0006", "file_path": "pcaps/..."},
+         *             ...
+         *         ]
+         *     }
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/get-interfaces/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get list of available network interfaces.
+         * @description Returns:
+         *         JSON response with list of interface names
+         *
+         *     Raises:
+         *         500: If error getting interfaces
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GetInterfaces"];
+                    };
+                };
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
@@ -562,126 +932,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/upload-pcap-file/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a PCAP file to the server.
-         * @description Args:
-         *         file: PCAP file to upload (multipart/form-data)
-         *
-         *     Returns:
-         *         JSON response with upload status and filename
-         *
-         *     Raises:
-         *         400: If file is missing, empty, or invalid type
-         *         409: If file already exists
-         *         500: If upload fails
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                default: components["responses"]["DEFAULT_ERROR"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rewrite-pcap-file/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Rewrite a PCAP file with modified network fields.
-         * @description Args:
-         *         file: Name of the source PCAP file (form data)
-         *         filename: Name for the new rewritten PCAP file (form data)
-         *         ip, mac, ipv6, etc.: JSON strings with rewrite mappings (form data)
-         *
-         *     Returns:
-         *         JSON response with rewrite status
-         *
-         *     Raises:
-         *         400: If parameters are missing or invalid
-         *         404: If source file not found
-         *         500: If rewrite fails
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                default: components["responses"]["DEFAULT_ERROR"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/scenario-infos/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Return pcap_infos for each PCAP in the scenario, plus an aggregated "all" result.
-         * @description Expects JSON body:
-         *     {
-         *         "items": [
-         *             {"type": "pcap", "pcap_file": "path/to/file.pcap"},
-         *             {"type": "sleep", "duration": 5},
-         *             ...
-         *         ]
-         *     }
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                default: components["responses"]["DEFAULT_ERROR"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/replay-scenario/": {
         parameters: {
             query?: never;
@@ -723,139 +973,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/import-scenario/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resolve an imported scenario by loading each technique + matching dataset.
-         * @description Expects JSON body:
-         *     {
-         *         "items": [
-         *             {"type": "sleep", "duration": 5},
-         *             {"type": "pcap", "techniqueId": "T1003.001", "tacticId": "TA0006", "file_path": "pcaps/..."},
-         *             ...
-         *         ]
-         *     }
-         *
-         *     Returns:
-         *     {
-         *         "items": [...resolved items...],
-         *         "missing": [...techniqueIds not found...]
-         *     }
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                default: components["responses"]["DEFAULT_ERROR"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/export-scenario/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Build and return a scenario JSON file as a download.
-         * @description Expects JSON body:
-         *     {
-         *         "name": "my-scenario",
-         *         "items": [
-         *             {"type": "sleep", "duration": 5},
-         *             {"type": "pcap", "techniqueId": "T1003.001", "tacticId": "TA0006", "file_path": "pcaps/..."},
-         *             ...
-         *         ]
-         *     }
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                default: components["responses"]["DEFAULT_ERROR"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/delete-pcap-file/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete a PCAP file from the server.
-         * @description Args:
-         *         file: Name of the file to delete (form data)
-         *
-         *     Returns:
-         *         JSON response with deletion status
-         *
-         *     Raises:
-         *         400: If file is missing or invalid
-         *         404: If file not found
-         *         403: If permission denied
-         *         500: If deletion fails
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["DeletePcapFile"];
-                    };
-                };
-                default: components["responses"]["DEFAULT_ERROR"];
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -891,9 +1008,6 @@ export interface components {
         PcapFiles: {
             files: string[];
         };
-        GetInterfaces: {
-            interfaces: string[];
-        };
         Protocols: {
             macs: string[];
             ips: string[];
@@ -927,6 +1041,9 @@ export interface components {
         PacketPayload: {
             payload: string;
         };
+        GetInterfaces: {
+            interfaces: string[];
+        };
         ReplayResponse: {
             message: string;
             packet_count: number;
@@ -942,10 +1059,6 @@ export interface components {
             parsed_packet: {
                 [key: string]: unknown;
             }[];
-        };
-        DeletePcapFile: {
-            message: string;
-            filename: string;
         };
     };
     responses: {

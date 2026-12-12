@@ -2,7 +2,7 @@ import { HandleFiles } from "@/components/handleFiles/HandleFiles";
 import type { PacketDetailsType, PcapInfoType } from "@/types/types";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { API_CONFIG } from "@/config/api";
+import { pcapUrl } from "@/config/api";
 import { useRewriteContext } from "@/context/RewriteContext";
 import { PcapInformations } from "@/components/pcapInformations/PcapInformations";
 
@@ -13,9 +13,7 @@ export const FilePage = () => {
 
   const detailsMutation = useMutation<PacketDetailsType[], Error, string>({
     mutationFn: async (file: string) => {
-      const res = await fetch(
-        `${API_CONFIG.API_BASE}/detail-packets-pcap?file=${file}`,
-      );
+      const res = await fetch(`${pcapUrl(file)}/packets`);
 
       if (!res.ok) throw new Error("Erreur API");
 
@@ -28,7 +26,7 @@ export const FilePage = () => {
 
   const infosMutation = useMutation<PcapInfoType, Error, string>({
     mutationFn: async (file: string) => {
-      const res = await fetch(`${API_CONFIG.API_BASE}/infos-pcap?file=${file}`);
+      const res = await fetch(pcapUrl(file));
 
       if (!res.ok) throw new Error("API Error");
 

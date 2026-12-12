@@ -5,11 +5,6 @@ class PcapFilesSchema(Schema):
     files = fields.List(fields.String(), required=True)
 
 
-class DeletePcapFileSchema(Schema):
-    message = fields.String(required=True)
-    filename = fields.String(required=True)
-
-
 class ProtocolsSchema(Schema):
     macs = fields.List(fields.String(), required=True)
     ips = fields.List(fields.String(), required=True)

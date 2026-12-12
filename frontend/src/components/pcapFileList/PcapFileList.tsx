@@ -18,7 +18,7 @@ import { useState } from "react";
 import type { PacketDetailsType } from "@/types/types";
 import { FileScrollArea } from "@/components/fileScrollArea/FileScrollArea";
 import { UploadPcapFile } from "@/components/uploadPcapFile/UploadPcapFile";
-import { API_CONFIG } from "@/config/api";
+import { pcapUrl } from "@/config/api";
 import { useRewriteContext } from "@/context/RewriteContext";
 import { REWRITE_KEYS } from "@/constants/rewriteKeys";
 import { Label } from "@/components/ui/label";
@@ -55,16 +55,10 @@ export const PcapFileList = ({
 
   const deleteMutation = useMutation({
     mutationFn: async (file: string) => {
-      const formData = new FormData();
-      formData.append("file", file ?? "");
+      const res = await fetch(pcapUrl(file), { method: "DELETE" });
 
-      const res = await fetch(`${API_CONFIG.API_BASE}/delete-pcap-file/`, {
-        method: "DELETE",
-        body: formData,
-      });
-
+      // 204 No Content : pas de corps à lire
       if (!res.ok) throw new Error("API Error");
-      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["pcap_files"] });
@@ -84,13 +78,12 @@ export const PcapFileList = ({
   const rewriteMutation = useMutation({
     mutationFn: async () => {
       const formData = new FormData();
-      formData.append("file", selectFile ?? "");
       formData.append("filename", fileName ?? "");
       for (const key of REWRITE_KEYS) {
         formData.append(key, JSON.stringify(rewriteState[key]));
       }
 
-      const res = await fetch(`${API_CONFIG.API_BASE}/rewrite-pcap-file/`, {
+      const res = await fetch(`${pcapUrl(selectFile ?? "")}/rewrites`, {
         method: "POST",
         body: formData,
       });

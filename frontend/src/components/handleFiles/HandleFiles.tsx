@@ -23,7 +23,7 @@ export const HandleFiles = ({
   const pcapFilesMutation = useQuery<PcapFilesType>({
     queryKey: ["pcap_files"],
     queryFn: async () => {
-      const res = await fetch(`${API_CONFIG.API_BASE}/get-pcap-files/`);
+      const res = await fetch(`${API_CONFIG.API_BASE}/pcaps`);
 
       if (!res.ok) {
         throw new Error("API Error");

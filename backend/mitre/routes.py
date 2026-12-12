@@ -5,8 +5,15 @@ import os
 import json
 import re
 from flask import current_app, jsonify
-from flask_smorest import Blueprint
+from flask_smorest import Blueprint, abort
 from backend.config import MITRE_ROOT, PCAPS_ROOT, ALLOWED_EXTENSIONS
+from backend.pcaps.schemas import PacketDetailsSchema, PacketPayloadSchema, PcapInfoSchema
+from backend.utils.validate_file_path import validate_mitre_file_path
+from core.pcap.import_scenario import load_technique
+from core.pcap.parse_packet import parse_packet
+from core.pcap.payload_packet import payload_packet
+from core.pcap.pcap_infos import pcap_infos
+from core.pcap.read_pcap import read_pcap
 
 mitre_bp = Blueprint("mitre", __name__, url_prefix="/api")
 
@@ -196,4 +203,121 @@ def get_technique_pcaps(technique_id):
     except Exception as e:
         current_app.logger.error("Error getting technique PCAPs: %s", str(e))
         return jsonify({"error": "Error getting technique PCAPs"}), 500
+
+
+# --- Datasets MITRE : /api/mitre/techniques/<technique_id>/pcaps/<nom> ---
+# La lecture du PCAP est dupliquée depuis pcaps/routes.py : duplication temporaire,
+# elle disparaît avec la classe Pcap et les services (étape 4).
+
+
+def _chemin_dataset(technique_id, nom):
+    """
+    Retrouve le fichier d'un dataset via le catalogue (le JSON de la technique).
+
+    Returns:
+        tuple: (file_path, None) si le dataset existe,
+               ou (None, (jsonify_response, status_code)) sinon
+    """
+    try:
+        technique_data = load_technique(technique_id)
+    except ValueError:
+        return None, (jsonify({"error": "Technique not found"}), 404)
+
+    for dataset in technique_data.get("datasets", {}).get("pcaps", []):
+        if os.path.basename(dataset.get("file", "")) == nom:
+            # Vérifie que le chemin reste dans PCAPS_ROOT et que le fichier existe
+            return validate_mitre_file_path(dataset["file"])
+
+    return None, (jsonify({"error": "Dataset not found"}), 404)
+
+
+@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps/<nom>", methods=["GET"])
+@mitre_bp.response(200, PcapInfoSchema)
+def infos_dataset(technique_id, nom):
+    """
+    Get general information about a PCAP dataset of a technique.
+    """
+    current_app.logger.info("Dataset infos request: %s %s", technique_id, nom)
+
+    file_path, error = _chemin_dataset(technique_id, nom)
+    if error:
+        return error
+
+    try:
+        packets = read_pcap(file_path)
+    except Exception as e:
+        current_app.logger.error("Error reading PCAP file: %s", str(e))
+        abort(500, message="Error reading PCAP file")
+
+    if len(packets) == 0:
+        current_app.logger.warning("Empty PCAP: %s", file_path)
+        abort(400, message="Empty PCAP")
+
+    return pcap_infos(packets)
+
+
+@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps/<nom>/packets", methods=["GET"])
+@mitre_bp.response(200, PacketDetailsSchema(many=True))
+def packets_dataset(technique_id, nom):
+    """
+    Get detailed information about all packets of a PCAP dataset.
+    """
+    current_app.logger.info("Dataset packets request: %s %s", technique_id, nom)
+
+    file_path, error = _chemin_dataset(technique_id, nom)
+    if error:
+        return error
+
+    try:
+        packets = read_pcap(file_path)
+    except Exception as e:
+        current_app.logger.error("Error reading PCAP file: %s", str(e))
+        abort(500, message="Error reading PCAP file")
+
+    if len(packets) == 0:
+        current_app.logger.warning("Empty PCAP: %s", file_path)
+        abort(400, message="Empty PCAP")
+
+    packet_details = []
+    first_timestamp = packets[0].time
+
+    for i, pkt in enumerate(packets):
+        parsed = parse_packet(pkt, i)
+        if parsed:
+            parsed['timestamp'] -= first_timestamp
+            packet_details.append(parsed)
+
+    return packet_details
+
+
+@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps/<nom>/packets/<index>/payload", methods=["GET"])
+@mitre_bp.response(200, PacketPayloadSchema)
+def payload_dataset(technique_id, nom, index):
+    """
+    Get the payload of a specific packet of a PCAP dataset.
+    """
+    current_app.logger.info("Dataset payload request: %s %s, packet %s", technique_id, nom, index)
+
+    # TODO: remplacé par le schéma @bp.arguments(..., location="path")
+    try:
+        index = int(index)
+    except ValueError:
+        current_app.logger.warning("Invalid packet index: %s", index)
+        abort(400, message="Invalid packet index")
+
+    file_path, error = _chemin_dataset(technique_id, nom)
+    if error:
+        return error
+
+    try:
+        packets = read_pcap(file_path)
+    except Exception as e:
+        current_app.logger.error("Error reading PCAP file: %s", str(e))
+        abort(500, message="Error reading PCAP file")
+
+    if index < 0 or index >= len(packets):
+        current_app.logger.warning("Packet index out of range: %d (total: %d)", index, len(packets))
+        abort(404, message="Packet index out of range")
+
+    return {"payload": payload_packet(packets[index])}
 

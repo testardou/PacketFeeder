@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { TacticSelector } from "@/components/mitre/TacticSelector";
 import { TechniqueSelector } from "@/components/mitre/TechniqueSelector";
-import { API_CONFIG } from "@/config/api";
+import { API_CONFIG, pcapUrl } from "@/config/api";
 import { ReplayConfiguration } from "@/components/mitre/ReplayConfiguration";
 import { RewriteProvider } from "@/context/RewriteContext";
 import type { PacketDetailsType, PcapInfoType } from "@/types/types";
@@ -107,7 +107,7 @@ export default function Mitre() {
 
   const infosMutation = useMutation<PcapInfoType, Error, string>({
     mutationFn: async (file: string) => {
-      const res = await fetch(`${API_CONFIG.API_BASE}/infos-pcap?file=${file}`);
+      const res = await fetch(pcapUrl(file));
 
       if (!res.ok) throw new Error("API Error");
 
@@ -117,9 +117,7 @@ export default function Mitre() {
 
   const detailsMutation = useMutation<PacketDetailsType[], Error, string>({
     mutationFn: async (file: string) => {
-      const res = await fetch(
-        `${API_CONFIG.API_BASE}/detail-packets-pcap?file=${file}`,
-      );
+      const res = await fetch(`${pcapUrl(file)}/packets`);
 
       if (!res.ok) throw new Error("Erreur API");
 
