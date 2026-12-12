@@ -8,10 +8,10 @@ from flask import current_app, jsonify
 from flask_smorest import Blueprint
 from backend.config import MITRE_ROOT, PCAPS_ROOT, ALLOWED_EXTENSIONS
 
-get_mitre_bp = Blueprint("get_mitre", __name__, url_prefix="/api")
+mitre_bp = Blueprint("mitre", __name__, url_prefix="/api")
 
 
-@get_mitre_bp.route("/get-tactics/", methods=["GET"])
+@mitre_bp.route("/get-tactics/", methods=["GET"])
 def get_tactics():
     """
     Get list of available tactics.
@@ -37,7 +37,7 @@ def get_tactics():
         return jsonify({"error": "Error listing tactics"}), 500
 
 
-@get_mitre_bp.route("/get-tactic/<tactic_file>", methods=["GET"])
+@mitre_bp.route("/get-tactic/<tactic_file>", methods=["GET"])
 def get_tactic(tactic_file):
     """
     Get tactic data by filename.
@@ -78,7 +78,7 @@ def get_tactic(tactic_file):
         return jsonify({"error": "Error reading tactic"}), 500
 
 
-@get_mitre_bp.route("/get-technique/<technique_id>", methods=["GET"])
+@mitre_bp.route("/get-technique/<technique_id>", methods=["GET"])
 def get_technique(technique_id):
     """
     Get technique data by ID.
@@ -132,7 +132,7 @@ def get_technique(technique_id):
         return jsonify({"error": "Error reading technique"}), 500
 
 
-@get_mitre_bp.route("/get-technique-pcaps/<technique_id>", methods=["GET"])
+@mitre_bp.route("/get-technique-pcaps/<technique_id>", methods=["GET"])
 def get_technique_pcaps(technique_id):
     """
     Get PCAP datasets for a specific technique.
