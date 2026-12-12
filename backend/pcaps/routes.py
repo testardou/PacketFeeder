@@ -7,7 +7,7 @@ from flask_smorest import Blueprint, abort
 from scapy.utils import PcapWriter
 from werkzeug.utils import secure_filename
 
-from backend.config import ALLOWED_EXTENSIONS, UPLOAD_FOLDER
+from backend.config import ALLOWED_EXTENSIONS
 from backend.pcaps.schemas import (
     PacketDetailsSchema,
     PacketPayloadSchema,
@@ -17,7 +17,6 @@ from backend.pcaps.schemas import (
     PcapUploadSchema,
 )
 from backend.utils.validate_file_path import (
-    ensure_upload_folder_exists,
     validate_file_path,
 )
 from core.pcap.parse_packet import parse_packet
@@ -30,7 +29,6 @@ from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM, build_rewrite_kwargs
 
 pcaps_bp = Blueprint("pcaps", __name__, url_prefix="/api")
 
-ensure_upload_folder_exists()
 
 
 @pcaps_bp.route("/pcaps", methods=["GET"])
@@ -46,11 +44,12 @@ def get_pcap_files():
         500: If error reading directory
     """
     current_app.logger.info("Get PCAP files request received")
+    upload_folder = current_app.config['UPLOAD_FOLDER']
 
     try:
         pcap_files = [
-            f for f in listdir(UPLOAD_FOLDER)
-            if isfile(join(UPLOAD_FOLDER, f))
+            f for f in listdir(upload_folder)
+            if isfile(join(upload_folder, f))
             and any(f.lower().endswith(ext) for ext in ALLOWED_EXTENSIONS)
         ]
         current_app.logger.info("Found %d PCAP files", len(pcap_files))
@@ -78,12 +77,13 @@ def upload_pcap_file(files):
         500: If upload fails
     """
     current_app.logger.info("Upload request received")
+    upload_folder = current_app.config['UPLOAD_FOLDER']
 
     file = files["file"]
 
     original_name = secure_filename(file.filename)
 
-    file_path = os.path.realpath(os.path.join(UPLOAD_FOLDER, original_name))
+    file_path = os.path.realpath(os.path.join(upload_folder, original_name))
 
     if os.path.isfile(file_path):
         current_app.logger.warning("File already exists: %s", file_path)
@@ -286,6 +286,7 @@ def rewrite_pcap_file(form, nom):
         500: If rewrite fails
     """
     current_app.logger.info("Rewrite request received: %s", nom)
+    upload_folder = current_app.config['UPLOAD_FOLDER']
 
     # Les règles absentes du formulaire ne sont pas dans le dict
     rewrites = {}
@@ -314,7 +315,7 @@ def rewrite_pcap_file(form, nom):
     if not secure_output_name.lower().endswith(".pcap"):
         secure_output_name += ".pcap"
 
-    save_path = os.path.join(UPLOAD_FOLDER, secure_output_name)
+    save_path = os.path.join(upload_folder, secure_output_name)
 
     # Never overwrite an existing file (the source itself included), same rule as the upload
     if os.path.isfile(save_path):

@@ -2,8 +2,8 @@
 Utility functions for secure file path validation.
 """
 import os
-from flask import jsonify
-from backend.config import UPLOAD_FOLDER, ALLOWED_EXTENSIONS, PCAPS_ROOT
+from flask import current_app, jsonify
+from backend.config import ALLOWED_EXTENSIONS
 
 
 def validate_file_path(filename):
@@ -18,6 +18,8 @@ def validate_file_path(filename):
         tuple: (file_path, error_response) where error_response is None if valid,
                or (jsonify_response, status_code) if invalid
     """
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+
     if not filename:
         return None, (jsonify({"error": "No file specified"}), 400)
     
@@ -30,8 +32,8 @@ def validate_file_path(filename):
         return None, (jsonify({"error": "Invalid file type"}), 400)
     
     # Build absolute paths
-    file_path = os.path.realpath(os.path.join(UPLOAD_FOLDER, filename))
-    upload_path = os.path.realpath(UPLOAD_FOLDER)
+    file_path = os.path.realpath(os.path.join(upload_folder, filename))
+    upload_path = os.path.realpath(upload_folder)
     
     # Ensure the file path is within the upload directory (prevent path traversal)
     if not file_path.startswith(upload_path + os.sep) and file_path != upload_path:
@@ -52,6 +54,8 @@ def validate_mitre_file_path(file_path):
         tuple: (file_path, error_response) where error_response is None if valid,
                or (jsonify_response, status_code) if invalid
     """
+    pcaps_root = current_app.config["PCAPS_ROOT"]
+
     if not file_path:
         return None, (jsonify({"error": "No file specified"}), 400)
     
@@ -67,17 +71,17 @@ def validate_mitre_file_path(file_path):
         # Paths like "pcaps/techniques/..." are relative to the parent of PCAPS_ROOT
         # so we strip the leading "pcaps/" prefix and resolve from PCAPS_ROOT
         stripped = file_path[len("pcaps/"):] if file_path.startswith("pcaps/") else file_path
-        full_path = os.path.realpath(os.path.join(PCAPS_ROOT, stripped))
+        full_path = os.path.realpath(os.path.join(pcaps_root, stripped))
 
         # Linux is case-sensitive: if file not found, retry with directory components lowercased
         if not os.path.isfile(full_path):
             parts = stripped.split("/")
             lower_stripped = "/".join(p.lower() for p in parts[:-1]) + "/" + parts[-1]
-            alt_path = os.path.realpath(os.path.join(PCAPS_ROOT, lower_stripped))
+            alt_path = os.path.realpath(os.path.join(pcaps_root, lower_stripped))
             if os.path.isfile(alt_path):
                 full_path = alt_path
 
-    pcaps_root_real = os.path.realpath(PCAPS_ROOT)
+    pcaps_root_real = os.path.realpath(pcaps_root)
 
     # Ensure the file path is within PCAPS_ROOT (prevent path traversal)
     if not full_path.startswith(pcaps_root_real + os.sep) and full_path != pcaps_root_real:
@@ -112,10 +116,4 @@ def validate_file_path_auto(file_input):
         # This is a simple filename in UPLOAD_FOLDER
         return validate_file_path(file_input)
 
-
-def ensure_upload_folder_exists():
-    """
-    Ensure the upload folder exists, creating it if necessary.
-    """
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 

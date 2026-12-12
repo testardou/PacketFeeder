@@ -1,8 +1,12 @@
 import logging
+import os
+
 from flask import Flask
 
 from flask_cors import CORS
 from flask_smorest import Api
+
+from backend.config import load_config
 
 from backend.pcaps.routes import pcaps_bp
 from backend.mitre.routes import mitre_bp
@@ -30,21 +34,19 @@ def _configure_logger(app):
     app.logger.addHandler(handler)
     app.logger.info("🔥 LOGGER INITIALIZED")
 
+def _ensure_upload_folder_exists(dossier):
+    os.makedirs(dossier, exist_ok=True)
 
 def create_app(config=None):
     app = Flask(__name__)
     _configure_logger(app)
     CORS(app)
         
-    app.config["API_TITLE"] = "PacketFeeder API"
-    app.config["API_VERSION"] = "v1"
-    app.config["OPENAPI_VERSION"] = "3.0.3"
-    app.config["OPENAPI_URL_PREFIX"] = "/"
-    app.config["OPENAPI_SWAGGER_UI_PATH"] = "/swagger-ui"
-    app.config["OPENAPI_SWAGGER_UI_URL"] = "https://cdn.jsdelivr.net/npm/swagger-ui-dist/"
-
+    app.config.update(load_config())
     if config:
         app.config.update(config)
+
+    _ensure_upload_folder_exists(app.config['UPLOAD_FOLDER'])
 
     api = Api(app)
 

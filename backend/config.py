@@ -1,18 +1,43 @@
 import os
 
-# Get the PacketFeeder project root directory
-# config.py is in backend/, so we go up one level to get the project root
+# Racine du projet PacketFeeder : config.py est dans backend/, on remonte d'un niveau
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Root folder for all PCAP data (uploaded files + technique datasets)
-PCAPS_ROOT = os.getenv("PCAPS_ROOT", os.path.join(PROJECT_ROOT, "pcaps"))
-
-UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(PCAPS_ROOT, "pcap_files"))
-
-# Root folder for mitre definitions (tactics + techniques JSON)
-MITRE_ROOT = os.getenv("MITRE_ROOT", os.path.join(PROJECT_ROOT, "mitre"))
-
+# Règle métier, pas un réglage d'environnement : importée directement par les schémas et les routes
 ALLOWED_EXTENSIONS = {".pcap", ".pcapng"}
 
-# Maximum file size for uploads (default: 1000MB)
-MAX_UPLOAD_SIZE = int(os.getenv("MAX_UPLOAD_SIZE", 1000 * 1024 * 1024))
+
+def load_config():
+    """
+    Configuration de l'application, chargée par create_app().
+
+    Les variables d'environnement sont lues ici, à l'appel, et pas à l'import :
+    un test peut donc modifier l'environnement ou passer sa propre config à create_app({...}).
+    """
+    # Calculé avant le dict : UPLOAD_FOLDER en dépend
+    pcaps_root = os.getenv("PCAPS_ROOT", os.path.join(PROJECT_ROOT, "pcaps"))
+
+    return {
+        # Documentation OpenAPI : fixe, ne dépend pas de l'environnement
+        "API_TITLE": "PacketFeeder API",
+        "API_VERSION": "v1",
+        "OPENAPI_VERSION": "3.0.3",
+        "OPENAPI_URL_PREFIX": "/",
+        "OPENAPI_SWAGGER_UI_PATH": "/swagger-ui",
+        "OPENAPI_SWAGGER_UI_URL": "https://cdn.jsdelivr.net/npm/swagger-ui-dist/",
+
+        # Dossier racine de toutes les données PCAP (fichiers uploadés + datasets des techniques)
+        "PCAPS_ROOT": pcaps_root,
+        "UPLOAD_FOLDER": os.getenv("UPLOAD_FOLDER", os.path.join(pcaps_root, "pcap_files")),
+
+        # Dossier des définitions MITRE (JSON des tactiques et des techniques)
+        "MITRE_ROOT": os.getenv("MITRE_ROOT", os.path.join(PROJECT_ROOT, "mitre")),
+
+        # Services des étapes 3 et 5 (valeurs par défaut pour le développement)
+        "DATABASE_URL": os.getenv("DATABASE_URL", "postgresql://packetfeeder:packetfeeder@localhost:5432/packetfeeder"),
+        "REDIS_URL": os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+
+        # Taille maximale d'un upload (1000 Mo par défaut). Pas encore appliquée :
+        # à brancher sur MAX_CONTENT_LENGTH dans un commit à part (renverra 413)
+        "MAX_UPLOAD_SIZE": int(os.getenv("MAX_UPLOAD_SIZE", 1000 * 1024 * 1024)),
+    }

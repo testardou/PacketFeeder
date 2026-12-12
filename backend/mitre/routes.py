@@ -6,7 +6,7 @@ import json
 import re
 from flask import current_app, jsonify
 from flask_smorest import Blueprint, abort
-from backend.config import MITRE_ROOT, PCAPS_ROOT, ALLOWED_EXTENSIONS
+from backend.config import ALLOWED_EXTENSIONS
 from backend.pcaps.schemas import PacketDetailsSchema, PacketPayloadSchema, PcapInfoSchema
 from backend.utils.validate_file_path import validate_mitre_file_path
 from core.pcap.import_scenario import load_technique
@@ -27,9 +27,10 @@ def get_tactics():
         JSON response with list of tactic files
     """
     current_app.logger.info("Get tactics request received")
-    
+    mitre_root = current_app.config["MITRE_ROOT"]
+
     try:
-        tactics_dir = os.path.join(MITRE_ROOT, "tactics")
+        tactics_dir = os.path.join(mitre_root, "tactics")
         if not os.path.isdir(tactics_dir):
             return jsonify({"files": []})
         
@@ -56,6 +57,7 @@ def get_tactic(tactic_id):
         JSON response with tactic data
     """
     current_app.logger.info("Get tactic request: %s", tactic_id)
+    mitre_root = current_app.config["MITRE_ROOT"]
 
     try:
         # TODO: remplacé par le schéma @bp.arguments(..., location="path")
@@ -65,7 +67,7 @@ def get_tactic(tactic_id):
 
         # Le fichier est trouvé dans le dossier (TA0006_credential_access.json) :
         # on n'ouvre jamais un chemin construit à partir de l'URL
-        tactics_dir = os.path.join(MITRE_ROOT, "tactics")
+        tactics_dir = os.path.join(mitre_root, "tactics")
         tactic_files = sorted(
             f for f in os.listdir(tactics_dir)
             if f.startswith(tactic_id + "_") and f.endswith(".json")
@@ -98,7 +100,8 @@ def get_technique(technique_id):
         JSON response with technique data
     """
     current_app.logger.info("Get technique request: %s", technique_id)
-    
+    mitre_root = current_app.config["MITRE_ROOT"]
+
     try:
         # Security: ensure technique_id is safe
         technique_id = technique_id.upper().strip()
@@ -106,7 +109,7 @@ def get_technique(technique_id):
         if not re.match(r'^T\d+(\.\d+)?$', technique_id):
             return jsonify({"error": "Invalid technique ID format"}), 400
         
-        techniques_dir = os.path.join(MITRE_ROOT, "techniques")
+        techniques_dir = os.path.join(mitre_root, "techniques")
         if not os.path.isdir(techniques_dir):
             return jsonify({"error": "Techniques directory not found"}), 404
         
@@ -152,12 +155,14 @@ def get_technique_pcaps(technique_id):
         JSON response with list of PCAP datasets (new format) or files (legacy format)
     """
     current_app.logger.info("Get technique PCAPs request: %s", technique_id)
-    
+    mitre_root = current_app.config["MITRE_ROOT"]
+    pcaps_root = current_app.config["PCAPS_ROOT"]
+
     try:
         # Get technique data first
         technique_id = technique_id.upper().strip()
-        techniques_dir = os.path.join(MITRE_ROOT, "techniques")
-        
+        techniques_dir = os.path.join(mitre_root, "techniques")
+
         technique_files = [
             f for f in os.listdir(techniques_dir)
             if f.startswith(technique_id + "_") and f.endswith(".json")
@@ -186,7 +191,7 @@ def get_technique_pcaps(technique_id):
             full_pcaps_path = pcaps_path
         else:
             stripped = pcaps_path[len("pcaps/"):] if pcaps_path.startswith("pcaps/") else pcaps_path
-            full_pcaps_path = os.path.join(PCAPS_ROOT, stripped)
+            full_pcaps_path = os.path.join(pcaps_root, stripped)
         
         if not os.path.isdir(full_pcaps_path):
             current_app.logger.warning("PCAP directory not found: %s", full_pcaps_path)
