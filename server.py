@@ -6,15 +6,13 @@ from flask_cors import CORS
 from flask_smorest import Api
 from backend.pcaps.routes import pcaps_bp
 from backend.mitre.routes import mitre_bp
+from backend.scenarios.routes import scenarios_bp
 from backend.routes.get_interfaces import get_interfaces_bp
 from backend.routes.replay_realtime import replay_realtime_bp
 from backend.routes.replay_faster import replay_faster_bp
 from backend.routes.replay_fastest import replay_fastest_bp
 from backend.routes.replay_step import replay_step_bp
-from backend.routes.scenario_infos import scenario_infos_bp
 from backend.routes.replay_scenario import replay_scenario_bp
-from backend.routes.import_scenario import import_scenario_bp
-from backend.routes.export_scenario import export_scenario_bp
 from backend.sockets.realtime import ReplayNamespace
 from backend.extension import socketio
 
@@ -51,6 +49,7 @@ api = Api(app)
 ### DOMAINES ###
 api.register_blueprint(pcaps_bp)
 api.register_blueprint(mitre_bp)
+api.register_blueprint(scenarios_bp)
 
 ### GET ###
 api.register_blueprint(get_interfaces_bp)
@@ -60,10 +59,7 @@ api.register_blueprint(replay_realtime_bp)
 api.register_blueprint(replay_faster_bp)
 api.register_blueprint(replay_fastest_bp)
 api.register_blueprint(replay_step_bp)
-api.register_blueprint(scenario_infos_bp)
 api.register_blueprint(replay_scenario_bp)
-api.register_blueprint(import_scenario_bp)
-api.register_blueprint(export_scenario_bp)
 
 
 ### SOCKETS ###
