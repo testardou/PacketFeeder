@@ -324,7 +324,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/replay": {
+    "/api/runs": {
         parameters: {
             query?: never;
             header?: never;

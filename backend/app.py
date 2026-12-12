@@ -22,15 +22,23 @@ from backend.sockets.realtime import ReplayNamespace
 
 
 def _configure_logger(app):
-    app.logger.setLevel(logging.INFO)
     handler = logging.StreamHandler()
     handler.setLevel(logging.INFO)
     formatter = logging.Formatter(
         "[%(asctime)s] %(levelname)s in %(module)s: %(message)s"
     )
     handler.setFormatter(formatter)
+
+    # Le handler est posé sur le logger parent "backend" : app.logger ("backend.app") et les
+    # loggers de module (backend.runs.service, backend.replay.replay_loop...) remontent tous jusqu'à lui
+    backend_logger = logging.getLogger("backend")
+    backend_logger.setLevel(logging.INFO)
+    backend_logger.handlers.clear()
+    backend_logger.addHandler(handler)
+
+    # Plus de handler propre à app.logger : sinon chaque ligne s'afficherait deux fois
+    app.logger.setLevel(logging.INFO)
     app.logger.handlers.clear()
-    app.logger.addHandler(handler)
     app.logger.info("🔥 LOGGER INITIALIZED")
 
 def _ensure_upload_folder_exists(dossier):

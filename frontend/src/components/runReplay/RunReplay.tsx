@@ -110,7 +110,7 @@ export const RunReplay = ({
       const url =
         selectedMode === "step"
           ? `${API_CONFIG.API_BASE}/replay-step/`
-          : `${API_CONFIG.API_BASE}/replay`;
+          : `${API_CONFIG.API_BASE}/runs`;
       const res = await fetch(url, {
         method: "POST",
         body: formData,
