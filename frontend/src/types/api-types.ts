@@ -324,6 +324,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/x-www-form-urlencoded": components["schemas"]["ReplayForm"];
+                };
+            };
+            responses: {
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mitre/tactics": {
         parameters: {
             query?: never;
@@ -1058,6 +1090,22 @@ export interface components {
         };
         PcapRewrite: {
             filename: string;
+            ip?: string;
+            mac?: string;
+            ipv6?: string;
+            "arp-ip"?: string;
+            dns?: string;
+            tcp?: string;
+            udp?: string;
+        };
+        ReplayForm: {
+            file: string;
+            iface: string;
+            sid: string;
+            /** @enum {string} */
+            mode: "realtime" | "faster" | "fastest";
+            index?: number;
+            range?: string;
             ip?: string;
             mac?: string;
             ipv6?: string;

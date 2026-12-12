@@ -34,7 +34,8 @@ def load_config():
         "MITRE_ROOT": os.getenv("MITRE_ROOT", os.path.join(PROJECT_ROOT, "mitre")),
 
         # Services des étapes 3 et 5 (valeurs par défaut pour le développement)
-        "DATABASE_URL": os.getenv("DATABASE_URL", "postgresql://packetfeeder:packetfeeder@localhost:5432/packetfeeder"),
+        # postgresql+psycopg : pilote psycopg 3 (sinon SQLAlchemy cherche psycopg2). Port 5433 : voir docker-compose.yml
+        "DATABASE_URL": os.getenv("DATABASE_URL", "postgresql+psycopg://packetfeeder:packetfeeder@localhost:5433/packetfeeder"),
         "REDIS_URL": os.getenv("REDIS_URL", "redis://localhost:6379/0"),
 
         # Taille maximale d'un upload (1000 Mo par défaut). Pas encore appliquée :

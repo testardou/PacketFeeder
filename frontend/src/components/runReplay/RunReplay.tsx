@@ -81,11 +81,11 @@ export const RunReplay = ({
 
   const runMutation = useMutation({
     mutationFn: async (file: string) => {
-      const urls: Record<string, string> = {
-        realTime: "replay-realtime",
-        fast: "replay-faster",
-        fastest: "replay-fastest",
-        step: "replay-step",
+      // Nom du mode dans l'UI -> valeur attendue par POST /api/replay (step garde sa propre route)
+      const replayModes: Record<string, string> = {
+        realTime: "realtime",
+        fast: "faster",
+        fastest: "fastest",
       };
       const formData = new FormData();
       formData.append("file", file ?? "");
@@ -99,6 +99,7 @@ export const RunReplay = ({
       if (selectedMode === "step") {
         formData.append("index", stepIndex.toString());
       } else {
+        formData.append("mode", replayModes[selectedMode]);
         if (filterIndex !== null) {
           formData.append("index", filterIndex.toString());
         } else if (filterRange !== "") {
@@ -106,7 +107,11 @@ export const RunReplay = ({
         }
       }
 
-      const res = await fetch(`${API_CONFIG.API_BASE}/${urls[selectedMode]}/`, {
+      const url =
+        selectedMode === "step"
+          ? `${API_CONFIG.API_BASE}/replay-step/`
+          : `${API_CONFIG.API_BASE}/replay`;
+      const res = await fetch(url, {
         method: "POST",
         body: formData,
       });
