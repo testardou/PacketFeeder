@@ -69,7 +69,10 @@ instance/*
 
 # Secrets / local config
 local_settings.py
-.env.local
+# Aucun fichier d'environnement dans le dépôt (.env.development, .env.production, .env.local...)
+# Seule exception : un éventuel .env.example, modèle sans vraie valeur
+.env.*
+!.env.example
 *.pem
 *.key
 node_modules/
