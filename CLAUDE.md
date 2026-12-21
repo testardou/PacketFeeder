@@ -35,3 +35,5 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - Changing a smorest schema changes the API contract: say so, and ask before running `npm run api`.
 - Code, identifiers, comments and docstrings in English. Existing French comments: leave them
   unless you're already editing that code.
+- Git workflow (branches, issues, PRs, Conventional Commits): follow CONTRIBUTING.md.
+  Never add a `Co-Authored-By` trailer to commits.
