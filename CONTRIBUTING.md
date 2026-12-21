@@ -1,9 +1,10 @@
 # Contributing
 
 ## Branches
-- `main`: stable. Left untouched during the refactor; `refactor` is merged into it at the end.
-- `refactor`: integration branch of the ongoing refactor. `main` stays the default branch.
-- One short-lived branch per issue, created from `refactor`: `<type>/<issue number>-<topic>`,
+- `main`: stable versions only. `dev` is merged into it whenever a version is stable.
+- `dev`: integration branch and default branch. All work, the refactor included, lands here
+  through pull requests.
+- One short-lived branch per issue, created from `dev`: `<type>/<issue number>-<topic>`,
   e.g. `fix/3-filter-packets-index` (types below).
 
 ## Issues
@@ -12,12 +13,14 @@
 - Title: imperative, describes the outcome. Body: context, then `Done when: ...`.
 
 ## Pull requests
-- Target `refactor` explicitly (`gh pr create --base refactor`): GitHub proposes `main` by default.
+- Target `dev` (the default branch).
 - Title follows the commit convention below: it becomes the commit message after the squash merge.
 - Description: what changed, why, how it was tested; ends with `Closes #<issue number>`.
 - CI must be green. The maintainer merges with **squash merge**: one commit per issue.
-- `Closes #n` only closes issues automatically on `main`: after merging into `refactor`,
-  close the issue by hand.
+
+## Releases
+- When `dev` is stable, open a pull request from `dev` to `main` and merge it with a
+  **merge commit**, never a squash: a squash would make the `main` and `dev` histories diverge.
 
 ## Commit messages: Conventional Commits
 
