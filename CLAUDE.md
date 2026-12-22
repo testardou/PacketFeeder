@@ -17,12 +17,13 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - `lab/` — lab VM configs, not part of the app.
 - `docker/`, `docker-compose.yml` — db + migrate + backend + frontend (host networking).
 
-## Commands (from repo root; Python is `venv/bin/python`)
+## Commands (from repo root; Python runs through uv: `uv run python …`, env in `.venv`)
+- Python deps: `uv add <pkg>` (never `pip install`), locked in `uv.lock`; `uv sync --locked` installs them
 - Backend: `npm run server` (port 5000). Swagger UI `/swagger-ui`, spec `/openapi.json`
 - Frontend: `npm run dev` (port 3000) · `npm run build` · `npm run lint`
 - Frontend API types: `npm run api` (needs backend on 5000) → `frontend/src/types/api-types.ts`
-- Database: `docker compose up -d db` (Postgres on **5433**) · `alembic upgrade head`
-- CLI: `venv/bin/python packetFeeder.py`
+- Database: `docker compose up -d db` (Postgres on **5433**) · `uv run alembic upgrade head`
+- CLI: `uv run python packetFeeder.py`
 - Tests: none yet (pytest planned)
 
 ## Backlog
