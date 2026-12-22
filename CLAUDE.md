@@ -25,6 +25,13 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - CLI: `venv/bin/python packetFeeder.py`
 - Tests: none yet (pytest planned)
 
+## Backlog
+Work is tracked in GitHub issues, one milestone per phase (`0 - Dev setup`, `1 - Core refactor`…),
+and on the Project board https://github.com/users/testardou/projects/1.
+- Before starting a task, read its issue: `gh issue list --milestone "0 - Dev setup"`,
+  `gh issue view <n> --json title,body` (without `--json`, gh 2.46 fails on Projects classic).
+- Work found along the way that isn't in the issue: propose a new issue instead of doing it on the side.
+
 ## Rules
 - **Never send real packets without explicit approval**: no replay, no `core/replay/*`, no call to
   the `/replay*` routes, even for a quick test. Scapy injects on real network interfaces.
