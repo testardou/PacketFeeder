@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "api": "npx openapi-typescript http://localhost:5000/openapi.json --output frontend/src/types/api-types.ts --export-schemas",
-    "server": "python3 server.py"
+    "server": "uv run python server.py"
   },
   "dependencies": {
     "@fontsource/fira-code": "^5.2.7",

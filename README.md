@@ -66,17 +66,23 @@ Packet Feeder is composed of a Python backend and a web-based frontend.
 
 ### Backend and CLI
 
-```bash
-# Create virtual environment
-python3 -m venv venv --copies
-source venv/bin/activate
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.13.
 
-# Install dependencies
-pip install -r requirements.txt
+```bash
+# Create the virtual environment with real copies of the interpreter (not symlinks),
+# so that setcap below only applies to this venv, never to the system Python.
+# No pip in it: dependencies are installed by uv only.
+python3 -m venv .venv --copies --without-pip
+
+# Install the exact versions locked in uv.lock
+uv sync --locked
 
 # Allow raw packet injection without running as root
-sudo setcap cap_net_raw,cap_net_admin=eip ./venv/bin/python3
+# (.venv/bin/python is the interpreter `uv run` executes)
+sudo setcap cap_net_raw,cap_net_admin=eip ./.venv/bin/python
 ```
+
+Run the backend with `npm run server` and the CLI with `uv run python packetFeeder.py`.
 
 ### Frontend
 
