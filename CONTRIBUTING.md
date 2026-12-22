@@ -15,13 +15,20 @@
 
 ## Pull requests
 - Target `dev` (the default branch).
-- Title follows the commit convention below: it becomes the commit message after the squash merge.
+- Title follows the commit convention below.
 - Description: what changed, why, how it was tested; ends with `Closes #<issue number>`.
-- CI must be green. The maintainer merges with **squash merge**: one commit per issue.
+- CI must be green. The maintainer merges with **rebase and merge**: every commit of the
+  branch lands on `dev`, so the history keeps each step (`git log`, `git bisect`).
+- Every commit therefore follows the commit convention and leaves the code working: clean
+  up "wip" or "fix typo" commits before asking for the merge.
+- Merge commits are only for releases (below) and for formatting-only pull requests whose
+  commits are listed in `.git-blame-ignore-revs`: GitHub's rebase and merge rewrites every
+  commit, so the listed hashes would no longer exist.
 
 ## Releases
 - When `dev` is stable, open a pull request from `dev` to `main` and merge it with a
-  **merge commit**, never a squash: a squash would make the `main` and `dev` histories diverge.
+  **merge commit**, never a squash or a rebase: both rewrite commits and would make the
+  `main` and `dev` histories diverge.
 
 ## Commit messages: Conventional Commits
 
