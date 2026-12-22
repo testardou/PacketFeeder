@@ -4,7 +4,8 @@
 - `main`: stable versions only. `dev` is merged into it whenever a version is stable.
 - `dev`: integration branch and default branch. All work, the refactor included, lands here
   through pull requests.
-- One short-lived branch per issue, created from `dev`: `<type>/<issue number>-<topic>`,
+- One short-lived branch per issue, created from an up-to-date `dev`
+  (`git switch dev && git pull --ff-only`): `<type>/<issue number>-<topic>`,
   e.g. `fix/3-filter-packets-index` (types below).
 
 ## Issues
@@ -44,6 +45,5 @@ Closes #3
   - `build`: dependencies, packaging
   - `chore`: other maintenance (tooling config, Claude Code config)
 - Scopes: `core`, `cli`, `backend`, `frontend`, `ci`, `claude`.
-- No `Co-Authored-By` trailers.
 
 Example: `fix(core): raise on out-of-range index instead of replaying all packets`
