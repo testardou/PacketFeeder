@@ -23,4 +23,6 @@ ENV MITRE_ROOT=/app/mitre
 
 EXPOSE 5000
 
-CMD ["gunicorn", "-w", "1", "--threads", "100", "-b", "0.0.0.0:5000", "server:app"]
+# Localhost only until the app has authentication: with network_mode: host, 0.0.0.0 would
+# open the API, replays included, to the whole network
+CMD ["gunicorn", "-w", "1", "--threads", "100", "-b", "127.0.0.1:5000", "server:app"]
