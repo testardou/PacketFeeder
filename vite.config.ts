@@ -8,7 +8,7 @@ export default defineConfig({
   root: "frontend",
   server: {
     port: 3000,
-    host: true,
+    // No "host" option: the dev server stays on localhost until the app has authentication
   },
   plugins: [
     react({
