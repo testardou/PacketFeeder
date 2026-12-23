@@ -82,7 +82,7 @@ uv sync --locked
 sudo setcap cap_net_raw,cap_net_admin=eip ./.venv/bin/python
 ```
 
-Run the backend with `npm run server` and the CLI with `uv run python packetFeeder.py`.
+Run the backend with `uv run python server.py` and the CLI with `uv run python packetFeeder.py`.
 
 ### Frontend
 
