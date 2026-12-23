@@ -18,6 +18,7 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - `docker/`, `docker-compose.yml` — db + migrate + backend + frontend (host networking).
 
 ## Commands (from repo root; Python runs through uv: `uv run python …`, env in `.venv`)
+- Setup: `sh scripts/setup.sh` (`--cli-only` skips the frontend, `--no-caps` skips setcap); safe to rerun
 - Python deps: `uv add <pkg>` (never `pip install`), locked in `uv.lock`; `uv sync --locked` installs them
 - Backend: `uv run python server.py` (port 5000). Swagger UI `/swagger-ui`, spec `/openapi.json`
 - Frontend: `npm run dev` (port 3000) · `npm run build` · `npm run lint`
