@@ -3,7 +3,8 @@
 # git blame config, and the network capabilities Scapy needs to send packets without root.
 # Safe to run again: each step checks the current state and only does what is missing.
 #
-# Usage: sh scripts/setup.sh [--no-caps]
+# Usage: sh scripts/setup.sh [--cli-only] [--no-caps]
+#   --cli-only  skip the frontend dependencies (the CLI doesn't need them)
 #   --no-caps   skip the network capabilities step (no sudo)
 
 set -eu
@@ -15,6 +16,7 @@ VENV_PYTHON=".venv/bin/python"
 cd "$(dirname "$0")/.."
 REPO_ROOT=$(pwd -P)
 
+with_frontend=true
 with_caps=true
 
 step() {
@@ -24,9 +26,10 @@ step() {
 parse_args() {
     for arg in "$@"; do
         case "$arg" in
+            --cli-only) with_frontend=false ;;
             --no-caps) with_caps=false ;;
             *)
-                echo "Usage: sh scripts/setup.sh [--no-caps]" >&2
+                echo "Usage: sh scripts/setup.sh [--cli-only] [--no-caps]" >&2
                 exit 1
                 ;;
         esac
@@ -83,6 +86,11 @@ setup_venv() {
 
 install_node_dependencies() {
     step "Frontend dependencies"
+
+    if [ "$with_frontend" = false ]; then
+        echo "Skipped (--cli-only)."
+        return
+    fi
 
     if ! command -v npm >/dev/null 2>&1; then
         echo "npm not found: skipped (the CLI and the backend don't need it)."
@@ -183,6 +191,11 @@ EOF
 }
 
 print_next_steps() {
+    if [ "$with_frontend" = false ]; then
+        printf '\nSetup done. Run the CLI with: uv run python packetFeeder.py\n'
+        return
+    fi
+
     cat <<'EOF'
 
 Setup done. Next steps:
