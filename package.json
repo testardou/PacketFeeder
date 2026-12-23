@@ -8,8 +8,7 @@
     "build": "tsc -b frontend && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "api": "npx openapi-typescript http://localhost:5000/openapi.json --output frontend/src/types/api-types.ts --export-schemas",
-    "server": "uv run python server.py"
+    "api": "npx openapi-typescript http://localhost:5000/openapi.json --output frontend/src/types/api-types.ts --export-schemas"
   },
   "dependencies": {
     "@fontsource/fira-code": "^5.2.7",
