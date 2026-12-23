@@ -7,6 +7,11 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWED_EXTENSIONS = {".pcap", ".pcapng"}
 
 
+def _comma_separated(value):
+    """Splits "a, b" into ["a", "b"], ignoring empty items."""
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
 def load_config():
     """
     Configuration de l'application, chargée par create_app().
@@ -41,4 +46,8 @@ def load_config():
         # Taille maximale d'un upload (1000 Mo par défaut). Pas encore appliquée :
         # à brancher sur MAX_CONTENT_LENGTH dans un commit à part (renverra 413)
         "MAX_UPLOAD_SIZE": int(os.getenv("MAX_UPLOAD_SIZE", 1000 * 1024 * 1024)),
+
+        # Origins allowed to call the API from a browser, comma-separated (default: the Vite
+        # dev server). Used by CORS, Socket.IO and the origin check in create_app()
+        "CORS_ORIGINS": _comma_separated(os.getenv("CORS_ORIGINS", "http://localhost:3000")),
     }

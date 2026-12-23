@@ -1,9 +1,9 @@
 import logging
 import os
 
-from flask import Flask
+from flask import Flask, request
 from flask_cors import CORS
-from flask_smorest import Api
+from flask_smorest import Api, abort
 
 from backend.config import load_config
 from backend.db import init_db
@@ -44,14 +44,38 @@ def _configure_logger(app):
 def _ensure_upload_folder_exists(dossier):
     os.makedirs(dossier, exist_ok=True)
 
+
+def _refuse_foreign_origins(app):
+    """
+    Refuses any browser request sent from another site, before it reaches a route.
+
+    CORS only stops a page from reading the response: a plain HTML form posted to
+    /api/runs would still start a replay. Browsers send an Origin header with every
+    cross-site request, forms included. Requests without one (curl, npm run api) and
+    same-origin ones (Swagger UI) pass. Socket.IO does its own check (cors_allowed_origins).
+    """
+    @app.before_request
+    def check_origin():
+        origin = request.headers.get("Origin")
+        if origin is None:
+            return None
+        own_origin = request.host_url.rstrip("/")
+        if origin == own_origin or origin in app.config["CORS_ORIGINS"]:
+            return None
+        abort(403, message="Origin not allowed")
+
+
 def create_app(config=None):
     app = Flask(__name__)
     _configure_logger(app)
-    CORS(app)
-        
+
     app.config.update(load_config())
     if config:
         app.config.update(config)
+
+    # After the config: the allowed origins come from it
+    CORS(app, origins=app.config["CORS_ORIGINS"])
+    _refuse_foreign_origins(app)
 
     _ensure_upload_folder_exists(app.config['UPLOAD_FOLDER'])
     init_db(app)
@@ -71,7 +95,7 @@ def create_app(config=None):
     api.register_blueprint(replay_scenario_bp)
 
 
-    socketio.init_app(app, cors_allowed_origins="*")
+    socketio.init_app(app, cors_allowed_origins=app.config["CORS_ORIGINS"])
     socketio.on_namespace(ReplayNamespace("/realtime"))
 
     return app
