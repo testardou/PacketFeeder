@@ -219,19 +219,29 @@ print_next_steps() {
     ok "Setup done."
 
     if [ "$with_frontend" = false ]; then
-        echo "Run the CLI with: uv run python packetFeeder.py"
+        cat <<'EOF'
+Run the CLI with: uv run python packetFeeder.py
+No sudo needed: the network capabilities are on the venv's interpreter.
+EOF
         return
     fi
 
     cat <<'EOF'
-Next steps:
+What's left runs the app instead of installing it, so it stays manual:
+
+Once (the database container then restarts by itself when Docker starts):
   docker compose up -d db          # Postgres on 127.0.0.1:5433 (with sudo if you're not in the docker group)
+After cloning, then after each pull that brings a new migration:
   uv run alembic upgrade head      # create or update the database schema
+At each work session, in two terminals (each runs until Ctrl+C):
   uv run python server.py          # backend on http://127.0.0.1:5000
   npm run dev                      # frontend on http://localhost:3000
+Whenever you need it:
   uv run python packetFeeder.py    # CLI
-Don't run the server with sudo: the capabilities make it unnecessary, and the files it
-creates (uploaded PCAPs, caches) would belong to root.
+
+Don't run the server or the CLI with sudo: the capabilities make it unnecessary, and the
+files they create (uploaded PCAPs, caches, CLI history) would belong to root.
+Run this setup again after a pull that changes uv.lock or package-lock.json.
 EOF
 }
 
