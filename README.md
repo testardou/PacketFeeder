@@ -62,33 +62,47 @@ Packet Feeder follows a modular client-server architecture designed to support b
 
   ## Installation
 
-Packet Feeder is composed of a Python backend and a web-based frontend.
+Packet Feeder is composed of a Python backend and CLI, and a web-based frontend.
 
-### Backend and CLI
+### Prerequisites
 
-Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.13.
+- Linux: the setup relies on Linux file capabilities
+- Python 3.13 and [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- `setcap`/`getcap` (Debian/Ubuntu package `libcap2-bin`)
+- Node.js and npm, for the frontend only
+- Docker, for the database (backend only)
+
+### Setup
 
 ```bash
-# Create the virtual environment with real copies of the interpreter (not symlinks),
-# so that setcap below only applies to this venv, never to the system Python.
-# No pip in it: dependencies are installed by uv only.
-python3 -m venv .venv --copies --without-pip
-
-# Install the exact versions locked in uv.lock
-uv sync --locked
-
-# Allow raw packet injection without running as root
-# (.venv/bin/python is the interpreter `uv run` executes)
-sudo setcap cap_net_raw,cap_net_admin=eip ./.venv/bin/python
+sh scripts/setup.sh
 ```
 
-Run the backend with `uv run python server.py` and the CLI with `uv run python packetFeeder.py`.
+The script creates `.venv`, installs the Python and frontend dependencies at their locked
+versions and configures `git blame`. It then asks before giving the venv's interpreter the
+network capabilities Scapy needs (`sudo setcap`), so that nothing has to run as root.
 
-### Frontend
+It can be run again at any time: it only does what is missing. Run it again after a pull
+that changes `uv.lock` or `package-lock.json`, or after deleting `.venv`.
+
+Options:
+- `--cli-only`: skip the frontend dependencies (the CLI doesn't need them)
+- `--no-caps`: skip the capabilities step; sending packets will then need root
+
+Don't run the server or the CLI with `sudo`: the capabilities make it unnecessary, and the
+files they create would belong to root.
+
+### Running
+
+These commands run the app rather than install it, so they stay manual. The setup prints
+them at the end:
 
 ```bash
-npm install
-npm run dev
+docker compose up -d db          # once: Postgres on 127.0.0.1:5433
+uv run alembic upgrade head      # after cloning, then after each pull that brings a migration
+uv run python server.py          # backend on http://127.0.0.1:5000
+npm run dev                      # frontend on http://localhost:3000
+uv run python packetFeeder.py    # CLI
 ```
 
 ## KVM/libvirt + Open vSwitch Lab (PacketFeeder)
