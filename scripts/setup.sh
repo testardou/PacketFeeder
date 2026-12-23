@@ -19,8 +19,39 @@ REPO_ROOT=$(pwd -P)
 with_frontend=true
 with_caps=true
 
+# ANSI colors only when writing to a terminal, and never when NO_COLOR is set (no-color.org)
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    BLUE=$(printf '\033[1;34m')
+    GREEN=$(printf '\033[32m')
+    YELLOW=$(printf '\033[33m')
+    RED=$(printf '\033[31m')
+    RESET=$(printf '\033[0m')
+else
+    BLUE=""
+    GREEN=""
+    YELLOW=""
+    RED=""
+    RESET=""
+fi
+
 step() {
-    printf '\n==> %s\n' "$1"
+    printf '\n%s==> %s%s\n' "$BLUE" "$1" "$RESET"
+}
+
+# Done, or already in place
+ok() {
+    printf '%s%s%s\n' "$GREEN" "$1" "$RESET"
+}
+
+# Skipped, or worth noticing
+warn() {
+    printf '%s%s%s\n' "$YELLOW" "$1" "$RESET"
+}
+
+# Stops the setup
+fail() {
+    printf '%s%s%s\n' "$RED" "$1" "$RESET" >&2
+    exit 1
 }
 
 parse_args() {
@@ -28,10 +59,7 @@ parse_args() {
         case "$arg" in
             --cli-only) with_frontend=false ;;
             --no-caps) with_caps=false ;;
-            *)
-                echo "Usage: sh scripts/setup.sh [--cli-only] [--no-caps]" >&2
-                exit 1
-                ;;
+            *) fail "Usage: sh scripts/setup.sh [--cli-only] [--no-caps]" ;;
         esac
     done
 }
@@ -45,8 +73,7 @@ check_prerequisites() {
     step "Prerequisites"
 
     if ! command -v uv >/dev/null 2>&1; then
-        echo "uv is missing. Install it: $UV_INSTALL_URL" >&2
-        exit 1
+        fail "uv is missing. Install it: $UV_INSTALL_URL"
     fi
 
     if command -v python3.13 >/dev/null 2>&1; then
@@ -54,26 +81,25 @@ check_prerequisites() {
     elif [ "$(python_version python3)" = "3.13" ]; then
         PYTHON=python3
     else
-        echo "Python 3.13 is missing: install it with your package manager." >&2
-        exit 1
+        fail "Python 3.13 is missing: install it with your package manager."
     fi
 
-    echo "uv and Python 3.13 ($PYTHON) found."
+    ok "uv and Python 3.13 ($PYTHON) found."
 }
 
 setup_venv() {
     step "Python virtual environment"
 
     if [ -L "$VENV_PYTHON" ]; then
-        echo "$VENV_PYTHON is a symlink (venv probably created by uv): recreating .venv."
+        warn "$VENV_PYTHON is a symlink (venv probably created by uv): recreating .venv."
         rm -rf .venv
     elif [ -e "$VENV_PYTHON" ] && [ "$(python_version "$VENV_PYTHON")" != "3.13" ]; then
-        echo "$VENV_PYTHON is not Python 3.13: recreating .venv."
+        warn "$VENV_PYTHON is not Python 3.13: recreating .venv."
         rm -rf .venv
     fi
 
     if [ -e "$VENV_PYTHON" ]; then
-        echo ".venv already has a copied Python 3.13: kept."
+        ok ".venv already has a copied Python 3.13: kept."
     else
         echo "Creating .venv..."
         # --copies: a real interpreter file that setcap can target (a symlink would lead to the
@@ -88,12 +114,12 @@ install_node_dependencies() {
     step "Frontend dependencies"
 
     if [ "$with_frontend" = false ]; then
-        echo "Skipped (--cli-only)."
+        warn "Skipped (--cli-only)."
         return
     fi
 
     if ! command -v npm >/dev/null 2>&1; then
-        echo "npm not found: skipped (the CLI and the backend don't need it)."
+        warn "npm not found: skipped (the CLI and the backend don't need it)."
         return
     fi
 
@@ -102,7 +128,7 @@ install_node_dependencies() {
     if [ ! -e node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
         npm ci
     else
-        echo "Already up to date with package-lock.json."
+        ok "Already up to date with package-lock.json."
     fi
 }
 
@@ -110,13 +136,13 @@ configure_git() {
     step "Git"
 
     if ! git rev-parse --git-dir >/dev/null 2>&1; then
-        echo "Not a git clone: skipped."
+        warn "Not a git clone: skipped."
         return
     fi
 
     # Local git blame skips the formatting-only commits listed in this file
     git config blame.ignoreRevsFile .git-blame-ignore-revs
-    echo "git blame ignores the commits listed in .git-blame-ignore-revs."
+    ok "git blame ignores the commits listed in .git-blame-ignore-revs."
 }
 
 # getcap is often in /usr/sbin, outside a regular user's PATH
@@ -138,29 +164,28 @@ set_capabilities() {
     step "Network capabilities"
 
     if [ "$with_caps" = false ]; then
-        echo "Skipped (--no-caps): sending packets will need root."
+        warn "Skipped (--no-caps): sending packets will need root."
         return
     fi
 
     GETCAP=$(find_getcap)
     if [ -z "$GETCAP" ]; then
-        echo "getcap/setcap not found (Debian/Ubuntu package: libcap2-bin): skipped." >&2
+        warn "getcap/setcap not found (Debian/Ubuntu package: libcap2-bin): skipped."
         return
     fi
 
     # Only ever give capabilities to the project's own copied interpreter
     if [ -L "$VENV_PYTHON" ] || [ "$(readlink -f "$VENV_PYTHON")" != "$REPO_ROOT/$VENV_PYTHON" ]; then
-        echo "Refusing: $VENV_PYTHON is not a real file inside .venv." >&2
-        exit 1
+        fail "Refusing: $VENV_PYTHON is not a real file inside .venv."
     fi
 
     if has_caps; then
-        echo "Already set on $VENV_PYTHON."
+        ok "Already set on $VENV_PYTHON."
         return
     fi
 
     if [ ! -t 0 ]; then
-        echo "Not run from a terminal, sudo can't ask for a password: skipped." >&2
+        warn "Not run from a terminal, sudo can't ask for a password: skipped."
         return
     fi
 
@@ -176,29 +201,30 @@ EOF
     case "$answer" in
         y | Y | yes) ;;
         *)
-            echo "Skipped: sending packets will need root."
+            warn "Skipped: sending packets will need root."
             return
             ;;
     esac
 
     sudo setcap cap_net_raw,cap_net_admin=eip "$VENV_PYTHON"
     if has_caps; then
-        echo "Set on $VENV_PYTHON."
+        ok "Set on $VENV_PYTHON."
     else
-        echo "setcap ran, but getcap doesn't show the capabilities on $VENV_PYTHON." >&2
-        exit 1
+        fail "setcap ran, but getcap doesn't show the capabilities on $VENV_PYTHON."
     fi
 }
 
 print_next_steps() {
+    echo
+    ok "Setup done."
+
     if [ "$with_frontend" = false ]; then
-        printf '\nSetup done. Run the CLI with: uv run python packetFeeder.py\n'
+        echo "Run the CLI with: uv run python packetFeeder.py"
         return
     fi
 
     cat <<'EOF'
-
-Setup done. Next steps:
+Next steps:
   docker compose up -d db          # Postgres on 127.0.0.1:5433 (with sudo if you're not in the docker group)
   uv run alembic upgrade head      # create or update the database schema
   uv run python server.py          # backend on http://127.0.0.1:5000
