@@ -25,6 +25,7 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - Frontend API types (from `frontend/`): `npm run api` (needs backend on 5000) → `frontend/src/types/api-types.ts`
 - Database: `docker compose up -d db` (Postgres on **5433**) · `uv run alembic upgrade head`
 - CLI: `uv run python packetFeeder.py`
+- Type check: `uv run mypy` (config in `pyproject.toml`)
 - Tests: none yet (pytest planned)
 
 ## Backlog
@@ -42,6 +43,9 @@ and on the Project board https://github.com/users/testardou/projects/1.
 - Before a backend refactor, capture the affected API responses (golden master) and compare after.
   Use the browser only when frontend code changes.
 - Changing a smorest schema changes the API contract: say so, and ask before running `npm run api`.
+- Typing (mypy, gradual): a module joins the strict list in `pyproject.toml` once it is refactored
+  and fully typed. No `Any`, written or hidden (`dict`/`list` without type arguments): use a precise
+  type, or `object` for an unknown value. A case that really needs `Any`: ask first.
 - Code, identifiers, comments and docstrings in English. Existing French comments: leave them
   unless you're already editing that code.
 - Git workflow (branches, issues, PRs, Conventional Commits): follow CONTRIBUTING.md.
