@@ -1,10 +1,12 @@
-node_modules/
+# Paths are relative to the build context (the repo root): **/ matches at any depth, so
+# frontend/node_modules (native binaries built for the host, not for Alpine) stays out too
+**/node_modules/
 venv/
 .venv/
 **/__pycache__/
 **/*.pyc
 **/*.pyo
-dist/
+**/dist/
 .git/
-.env*
+**/.env*
 *.md

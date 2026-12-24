@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b frontend && vite build",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "api": "npx openapi-typescript http://localhost:5000/openapi.json --output frontend/src/types/api-types.ts --export-schemas"
+    "api": "npx openapi-typescript http://localhost:5000/openapi.json --output src/types/api-types.ts --export-schemas"
   },
   "dependencies": {
     "@fontsource/fira-code": "^5.2.7",
