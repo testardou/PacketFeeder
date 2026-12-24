@@ -21,7 +21,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "mypy>=2.5.0",
     "ruff>=0.17.8",
+    "types-flask-cors>=6.0.3.20260712",
+    "types-flask-socketio>=5.7.0.20261220",
+    "types-tqdm>=4.70.0.20261217",
 ]
 
 [tool.ruff]
@@ -32,3 +36,24 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B"]
 # Line length is the formatter's job; the lines it can't shorten (long strings, comments) are accepted
 ignore = ["E501"]
+
+[tool.mypy]
+# Python version: the interpreter running mypy, the venv's (pinned by requires-python above)
+files = ["core", "cli", "backend", "packetFeeder.py"]
+# No Any: a case that really needs one is discussed first, then marked
+# `# type: ignore[explicit-any]` with the reason
+disallow_any_explicit = true
+
+# flask-smorest ships no type information, and no stub package exists
+[[tool.mypy.overrides]]
+module = ["flask_smorest", "flask_smorest.*"]
+ignore_missing_imports = true
+
+# Strict modules: a module joins this list once it is refactored and fully typed
+[[tool.mypy.overrides]]
+module = []
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+# No hidden Any either: generic types always get their arguments (dict[str, int], not dict)
+disallow_any_generics = true
