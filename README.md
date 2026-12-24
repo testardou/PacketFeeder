@@ -83,7 +83,7 @@ versions and configures `git blame`. It then asks before giving the venv's inter
 network capabilities Scapy needs (`sudo setcap`), so that nothing has to run as root.
 
 It can be run again at any time: it only does what is missing. Run it again after a pull
-that changes `uv.lock` or `package-lock.json`, or after deleting `.venv`.
+that changes `uv.lock` or `frontend/package-lock.json`, or after deleting `.venv`.
 
 Options:
 - `--cli-only`: skip the frontend dependencies (the CLI doesn't need them)
@@ -100,10 +100,12 @@ them at the end:
 ```bash
 docker compose up -d db          # once: Postgres on 127.0.0.1:5433
 uv run alembic upgrade head      # after cloning, then after each pull that brings a migration
-uv run python server.py          # backend on http://127.0.0.1:5000
-npm run dev                      # frontend on http://localhost:3000
+uv run python -m backend         # backend on http://127.0.0.1:5000
+cd frontend && npm run dev       # frontend on http://localhost:3000
 uv run python packetFeeder.py    # CLI
 ```
+
+Python commands run from the repo root, npm commands from `frontend/`.
 
 ## KVM/libvirt + Open vSwitch Lab (PacketFeeder)
 
