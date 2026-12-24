@@ -16,8 +16,8 @@ from flask import request
 
 logger = logging.getLogger(__name__)
 
-should_run = {}
-running_status = {}  # Track running status per SID
+should_run: dict[str, bool] = {}
+running_status: dict[str, bool] = {}  # Track running status per SID
 
 class ReplayNamespace(Namespace):
     def on_connect(self):

@@ -41,7 +41,7 @@ def resolve_scenario_import(items: list) -> dict:
 
     Returns: {"items": [...resolved items...], "missing": [...techniqueIds...]}
     """
-    resolved = []
+    resolved: list[dict[str, object]] = []
     missing = []
 
     for i, item in enumerate(items):
