@@ -12,17 +12,17 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
   `backend/runs/` is the reference layout.
 - `cli/` + `packetFeeder.py` — cmd2 CLI (interactive console, or `-x <command>`).
 - `frontend/` — React 19, Vite, Tailwind 4, shadcn/ui, TanStack Query.
-  `package.json` and `vite.config.ts` live at the **repo root**, not in `frontend/`.
+  Self-contained: `package.json`, `vite.config.ts` and `node_modules` are in `frontend/`.
 - `pcaps/`, `mitre/` — data: uploaded PCAPs + technique datasets; tactic/technique JSON definitions.
 - `lab/` — lab VM configs, not part of the app.
 - `docker/`, `docker-compose.yml` — db + migrate + backend + frontend (host networking).
 
-## Commands (from repo root; Python runs through uv: `uv run python …`, env in `.venv`)
+## Commands (Python from the repo root, through uv: `uv run python …`, env in `.venv`; npm from `frontend/`)
 - Setup: `sh scripts/setup.sh` (`--cli-only` skips the frontend, `--no-caps` skips setcap); safe to rerun
 - Python deps: `uv add <pkg>` (never `pip install`), locked in `uv.lock`; `uv sync --locked` installs them
-- Backend: `uv run python server.py` (port 5000). Swagger UI `/swagger-ui`, spec `/openapi.json`
-- Frontend: `npm run dev` (port 3000) · `npm run build` · `npm run lint`
-- Frontend API types: `npm run api` (needs backend on 5000) → `frontend/src/types/api-types.ts`
+- Backend: `uv run python -m backend` (port 5000). Swagger UI `/swagger-ui`, spec `/openapi.json`
+- Frontend (from `frontend/`): `npm run dev` (port 3000) · `npm run build` · `npm run lint`
+- Frontend API types (from `frontend/`): `npm run api` (needs backend on 5000) → `frontend/src/types/api-types.ts`
 - Database: `docker compose up -d db` (Postgres on **5433**) · `uv run alembic upgrade head`
 - CLI: `uv run python packetFeeder.py`
 - Tests: none yet (pytest planned)
