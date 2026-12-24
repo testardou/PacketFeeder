@@ -237,7 +237,7 @@ Once (the database container then restarts by itself when Docker starts):
 After cloning, then after each pull that brings a new migration:
   uv run alembic upgrade head      # create or update the database schema
 At each work session, in two terminals (each runs until Ctrl+C):
-  uv run python server.py          # backend on http://127.0.0.1:5000
+  uv run python -m backend         # backend on http://127.0.0.1:5000
   cd frontend && npm run dev       # frontend on http://localhost:3000
 Whenever you need it:
   uv run python packetFeeder.py    # CLI

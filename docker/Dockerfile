@@ -12,7 +12,6 @@ RUN uv sync --locked --no-dev --no-cache
 # The project's venv first on PATH: gunicorn (CMD) and alembic (migrate service) come from it
 ENV PATH="/app/.venv/bin:$PATH"
 
-COPY server.py .
 # Configuration d'Alembic (les migrations elles-mêmes sont dans backend/migrations/)
 COPY alembic.ini .
 COPY backend/ ./backend/
@@ -24,5 +23,6 @@ ENV MITRE_ROOT=/app/mitre
 EXPOSE 5000
 
 # Localhost only until the app has authentication: with network_mode: host, 0.0.0.0 would
-# open the API, replays included, to the whole network
-CMD ["gunicorn", "-w", "1", "--threads", "100", "-b", "127.0.0.1:5000", "server:app"]
+# open the API, replays included, to the whole network.
+# "backend.app:create_app()": gunicorn calls the factory itself
+CMD ["gunicorn", "-w", "1", "--threads", "100", "-b", "127.0.0.1:5000", "backend.app:create_app()"]
