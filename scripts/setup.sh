@@ -125,8 +125,11 @@ install_node_dependencies() {
 
     # npm ci deletes and reinstalls node_modules: only run it when package-lock.json changed
     # since the last install (npm writes node_modules/.package-lock.json at each install)
-    if [ ! -e node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
-        npm ci
+    lock=frontend/package-lock.json
+    installed_lock=frontend/node_modules/.package-lock.json
+    if [ ! -e "$installed_lock" ] || [ "$lock" -nt "$installed_lock" ]; then
+        # In a subshell: the rest of the script stays at the repo root
+        (cd frontend && npm ci)
     else
         ok "Already up to date with package-lock.json."
     fi
@@ -235,13 +238,13 @@ After cloning, then after each pull that brings a new migration:
   uv run alembic upgrade head      # create or update the database schema
 At each work session, in two terminals (each runs until Ctrl+C):
   uv run python server.py          # backend on http://127.0.0.1:5000
-  npm run dev                      # frontend on http://localhost:3000
+  cd frontend && npm run dev       # frontend on http://localhost:3000
 Whenever you need it:
   uv run python packetFeeder.py    # CLI
 
 Don't run the server or the CLI with sudo: the capabilities make it unnecessary, and the
 files they create (uploaded PCAPs, caches, CLI history) would belong to root.
-Run this setup again after a pull that changes uv.lock or package-lock.json.
+Run this setup again after a pull that changes uv.lock or frontend/package-lock.json.
 EOF
 }
 
