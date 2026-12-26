@@ -4,16 +4,12 @@ import type { RewriteState, RewriteValues } from "@/types/types";
 import { initialRewriteState } from "@/constants/rewriteKeys";
 
 export function useScenarioRewrites() {
-  const [globalRewrites, setGlobalRewrites] =
-    useState<RewriteState>(initialRewriteState);
-  const [perPcapRewrites, setPerPcapRewrites] = useState<
-    Record<string, RewriteState>
-  >({});
+  const [globalRewrites, setGlobalRewrites] = useState<RewriteState>(initialRewriteState);
+  const [perPcapRewrites, setPerPcapRewrites] = useState<Record<string, RewriteState>>({});
 
   const globalRewriteValues: RewriteValues = {
     rewrites: globalRewrites,
-    setRewrite: (key, values) =>
-      setGlobalRewrites((prev) => ({ ...prev, [key]: values })),
+    setRewrite: (key, values) => setGlobalRewrites((prev) => ({ ...prev, [key]: values })),
   };
 
   // --- Per-pcap rewrite helpers ---

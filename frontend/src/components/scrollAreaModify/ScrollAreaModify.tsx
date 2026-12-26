@@ -52,10 +52,7 @@ export const ScrollAreaModify = ({
     <ScrollArea className="h-72  rounded-md border">
       <div className="p-4">
         {valuesArray
-          .filter(
-            (value) =>
-              newValues?.find((element) => element.old === value) === undefined
-          )
+          .filter((value) => newValues?.find((element) => element.old === value) === undefined)
           .map((value, index) => (
             <React.Fragment key={value}>
               {index > 0 && <Separator className="my-2" />}
@@ -73,9 +70,7 @@ export const ScrollAreaModify = ({
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                       <div className="grid gap-2">
-                        <Label htmlFor={`new-value-${value}`}>
-                          {modalLabel}
-                        </Label>
+                        <Label htmlFor={`new-value-${value}`}>{modalLabel}</Label>
                         <Input
                           id={`new-value-${value}`}
                           defaultValue={String(value)}
@@ -83,29 +78,18 @@ export const ScrollAreaModify = ({
                         />
                       </div>
                     </div>
-                    {!validator.test(newValue) && (
-                      <p className="text-red-600">{errorMessage}</p>
-                    )}
+                    {!validator.test(newValue) && <p className="text-red-600">{errorMessage}</p>}
 
                     <DialogFooter>
                       <DialogClose asChild>
-                        <Button
-                          variant="outline"
-                          onClick={() => setNewValue("")}
-                        >
+                        <Button variant="outline" onClick={() => setNewValue("")}>
                           Cancel
                         </Button>
                       </DialogClose>
                       <Button
-                        disabled={
-                          !validator.test(newValue) ||
-                          newValue === String(value)
-                        }
+                        disabled={!validator.test(newValue) || newValue === String(value)}
                         onClick={() => {
-                          setNewValues([
-                            ...newValues,
-                            { old: String(value), new: newValue },
-                          ]);
+                          setNewValues([...newValues, { old: String(value), new: newValue }]);
                           setNewValue("");
                         }}
                       >
@@ -115,12 +99,7 @@ export const ScrollAreaModify = ({
                   </DialogContent>
                 </Dialog>
                 {showInfoButton && infoUrl && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    asChild
-                  >
+                  <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
                     <a
                       href={infoUrl(value)}
                       target="_blank"

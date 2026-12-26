@@ -1,13 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { Tactic, Technique, PcapDataResponse } from "@/types/mitre";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TacticSelector } from "@/components/mitre/TacticSelector";
 import { TechniqueSelector } from "@/components/mitre/TechniqueSelector";
 import { API_CONFIG, pcapUrl } from "@/config/api";
@@ -20,9 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 export default function Mitre() {
   const [selectedTactic, setSelectedTactic] = useState<string | null>(null);
-  const [selectedTechnique, setSelectedTechnique] = useState<string | null>(
-    null,
-  );
+  const [selectedTechnique, setSelectedTechnique] = useState<string | null>(null);
   const [selectFile, setSelectFile] = useState<string | null>(null);
   const [tacticData, setTacticData] = useState<Tactic | null>(null);
   const [techniqueData, setTechniqueData] = useState<Technique | null>(null);
@@ -61,9 +53,7 @@ export default function Mitre() {
       await Promise.all(
         tacticData.techniques.map(async (techId) => {
           try {
-            const res = await fetch(
-              `${API_CONFIG.API_BASE}/mitre/techniques/${techId}`,
-            );
+            const res = await fetch(`${API_CONFIG.API_BASE}/mitre/techniques/${techId}`);
             if (res.ok) {
               const data = await res.json();
               techniques[techId] = data;
@@ -83,28 +73,23 @@ export default function Mitre() {
     queryKey: ["technique", selectedTechnique],
     queryFn: async () => {
       if (!selectedTechnique) throw new Error("No technique selected");
-      const res = await fetch(
-        `${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}`,
-      );
+      const res = await fetch(`${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}`);
       if (!res.ok) throw new Error("Failed to load technique");
       return res.json();
     },
     enabled: !!selectedTechnique,
   });
 
-  const { data: pcapData, isLoading: pcapFilesLoading } =
-    useQuery<PcapDataResponse>({
-      queryKey: ["technique_pcaps", selectedTechnique],
-      queryFn: async () => {
-        if (!selectedTechnique) throw new Error("No technique selected");
-        const res = await fetch(
-          `${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}/pcaps`,
-        );
-        if (!res.ok) throw new Error("Failed to load PCAP datasets");
-        return res.json();
-      },
-      enabled: !!selectedTechnique,
-    });
+  const { data: pcapData, isLoading: pcapFilesLoading } = useQuery<PcapDataResponse>({
+    queryKey: ["technique_pcaps", selectedTechnique],
+    queryFn: async () => {
+      if (!selectedTechnique) throw new Error("No technique selected");
+      const res = await fetch(`${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}/pcaps`);
+      if (!res.ok) throw new Error("Failed to load PCAP datasets");
+      return res.json();
+    },
+    enabled: !!selectedTechnique,
+  });
 
   const infosMutation = useMutation<PcapInfoType, Error, string>({
     mutationFn: async (file: string) => {
@@ -185,9 +170,7 @@ export default function Mitre() {
       <Card>
         <CardHeader>
           <CardTitle>MITRE ATT&CK Selection</CardTitle>
-          <CardDescription>
-            Select a tactic and technique to replay
-          </CardDescription>
+          <CardDescription>Select a tactic and technique to replay</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <TacticSelector
@@ -223,10 +206,7 @@ export default function Mitre() {
             infosMutation={infosMutation}
           />
         )}
-        <ReplayConfiguration
-          infosMutation={infosMutation}
-          selectFile={selectFile ?? ""}
-        />
+        <ReplayConfiguration infosMutation={infosMutation} selectFile={selectFile ?? ""} />
       </RewriteProvider>
     </div>
   );

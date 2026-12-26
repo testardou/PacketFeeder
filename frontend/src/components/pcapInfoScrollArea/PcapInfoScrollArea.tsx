@@ -49,8 +49,7 @@ export const PcapInfoScrollArea = ({ pcapInfos }: IPcapInfoScrollAreaProps) => {
   ];
 
   const renderProtocolData = () => {
-    if (!selectedProtocol || !pcapInfosData || !pcapInfosData.protocols)
-      return null;
+    if (!selectedProtocol || !pcapInfosData || !pcapInfosData.protocols) return null;
 
     switch (selectedProtocol) {
       case "ip":
@@ -59,9 +58,7 @@ export const PcapInfoScrollArea = ({ pcapInfos }: IPcapInfoScrollAreaProps) => {
             {pcapInfosData.protocols.ips.map((ip, index) => (
               <React.Fragment key={ip}>
                 <div className="text-sm font-mono">{ip}</div>
-                {index < pcapInfosData.protocols.ips.length - 1 && (
-                  <Separator className="my-1" />
-                )}
+                {index < pcapInfosData.protocols.ips.length - 1 && <Separator className="my-1" />}
               </React.Fragment>
             ))}
           </div>
@@ -69,16 +66,14 @@ export const PcapInfoScrollArea = ({ pcapInfos }: IPcapInfoScrollAreaProps) => {
       case "ipv6":
         return (
           <div className="space-y-1">
-            {(pcapInfosData.protocols.ipv6s ?? []).map(
-              (ipv6: string, index: number) => (
-                <React.Fragment key={ipv6}>
-                  <div className="text-sm font-mono">{ipv6}</div>
-                  {index < (pcapInfosData.protocols.ipv6s?.length ?? 0) - 1 && (
-                    <Separator className="my-1" />
-                  )}
-                </React.Fragment>
-              )
-            )}
+            {(pcapInfosData.protocols.ipv6s ?? []).map((ipv6: string, index: number) => (
+              <React.Fragment key={ipv6}>
+                <div className="text-sm font-mono">{ipv6}</div>
+                {index < (pcapInfosData.protocols.ipv6s?.length ?? 0) - 1 && (
+                  <Separator className="my-1" />
+                )}
+              </React.Fragment>
+            ))}
           </div>
         );
       case "mac":
@@ -87,9 +82,7 @@ export const PcapInfoScrollArea = ({ pcapInfos }: IPcapInfoScrollAreaProps) => {
             {pcapInfosData.protocols.macs.map((mac, index) => (
               <React.Fragment key={mac}>
                 <div className="text-sm font-mono">{mac}</div>
-                {index < pcapInfosData.protocols.macs.length - 1 && (
-                  <Separator className="my-1" />
-                )}
+                {index < pcapInfosData.protocols.macs.length - 1 && <Separator className="my-1" />}
               </React.Fragment>
             ))}
           </div>
@@ -137,17 +130,14 @@ export const PcapInfoScrollArea = ({ pcapInfos }: IPcapInfoScrollAreaProps) => {
       case "dns":
         return (
           <div className="space-y-1">
-            {(pcapInfosData.protocols.dns_domains ?? []).map(
-              (domain: string, index: number) => (
-                <React.Fragment key={domain}>
-                  <div className="text-sm font-mono">{domain}</div>
-                  {index <
-                    (pcapInfosData.protocols.dns_domains?.length ?? 0) - 1 && (
-                    <Separator className="my-1" />
-                  )}
-                </React.Fragment>
-              )
-            )}
+            {(pcapInfosData.protocols.dns_domains ?? []).map((domain: string, index: number) => (
+              <React.Fragment key={domain}>
+                <div className="text-sm font-mono">{domain}</div>
+                {index < (pcapInfosData.protocols.dns_domains?.length ?? 0) - 1 && (
+                  <Separator className="my-1" />
+                )}
+              </React.Fragment>
+            ))}
           </div>
         );
       default:
@@ -163,14 +153,10 @@ export const PcapInfoScrollArea = ({ pcapInfos }: IPcapInfoScrollAreaProps) => {
           {protocols.map((protocol) => (
             <Button
               key={protocol.key}
-              variant={
-                selectedProtocol === protocol.key ? "default" : "outline"
-              }
+              variant={selectedProtocol === protocol.key ? "default" : "outline"}
               className="w-full justify-start"
               onClick={() =>
-                setSelectedProtocol(
-                  selectedProtocol === protocol.key ? null : protocol.key
-                )
+                setSelectedProtocol(selectedProtocol === protocol.key ? null : protocol.key)
               }
             >
               {protocol.label} ({protocol.count})

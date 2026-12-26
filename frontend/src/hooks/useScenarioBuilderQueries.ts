@@ -5,9 +5,7 @@ import { API_CONFIG } from "@/config/api";
 
 export function useScenarioBuilderQueries() {
   const [selectedTactic, setSelectedTactic] = useState<string | null>(null);
-  const [selectedTechnique, setSelectedTechnique] = useState<string | null>(
-    null,
-  );
+  const [selectedTechnique, setSelectedTechnique] = useState<string | null>(null);
   const [selectFile, setSelectFile] = useState<string | null>(null);
 
   const { data: tacticsList, isLoading: tacticsLoading } = useQuery<{
@@ -44,9 +42,7 @@ export function useScenarioBuilderQueries() {
       await Promise.all(
         tacticData.techniques.map(async (techId) => {
           try {
-            const res = await fetch(
-              `${API_CONFIG.API_BASE}/mitre/techniques/${techId}`,
-            );
+            const res = await fetch(`${API_CONFIG.API_BASE}/mitre/techniques/${techId}`);
             if (res.ok) {
               const data = await res.json();
               techniques[techId] = data;
@@ -66,28 +62,23 @@ export function useScenarioBuilderQueries() {
     queryKey: ["technique", selectedTechnique],
     queryFn: async () => {
       if (!selectedTechnique) throw new Error("No technique selected");
-      const res = await fetch(
-        `${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}`,
-      );
+      const res = await fetch(`${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}`);
       if (!res.ok) throw new Error("Failed to load technique");
       return res.json();
     },
     enabled: !!selectedTechnique,
   });
 
-  const { data: pcapData, isLoading: pcapFilesLoading } =
-    useQuery<PcapDataResponse>({
-      queryKey: ["technique_pcaps", selectedTechnique],
-      queryFn: async () => {
-        if (!selectedTechnique) throw new Error("No technique selected");
-        const res = await fetch(
-          `${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}/pcaps`,
-        );
-        if (!res.ok) throw new Error("Failed to load PCAP datasets");
-        return res.json();
-      },
-      enabled: !!selectedTechnique,
-    });
+  const { data: pcapData, isLoading: pcapFilesLoading } = useQuery<PcapDataResponse>({
+    queryKey: ["technique_pcaps", selectedTechnique],
+    queryFn: async () => {
+      if (!selectedTechnique) throw new Error("No technique selected");
+      const res = await fetch(`${API_CONFIG.API_BASE}/mitre/techniques/${selectedTechnique}/pcaps`);
+      if (!res.ok) throw new Error("Failed to load PCAP datasets");
+      return res.json();
+    },
+    enabled: !!selectedTechnique,
+  });
 
   const handleTacticChange = (tacticFile: string) => {
     setSelectedTactic(tacticFile);

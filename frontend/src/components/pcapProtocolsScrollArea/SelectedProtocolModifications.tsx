@@ -37,33 +37,23 @@ export const SelectedProtocolModifications = ({
       }
       return null;
     case "ipv6":
-      if (
-        rewriteValues.rewrites.ipv6 &&
-        rewriteValues.rewrites.ipv6.length > 0
-      ) {
+      if (rewriteValues.rewrites.ipv6 && rewriteValues.rewrites.ipv6.length > 0) {
         return (
           <ModifiedPcapRecap
             cardTitle="Modified IPv6s"
             rewriteValues={rewriteValues.rewrites.ipv6}
-            setRewriteValues={(value) =>
-              rewriteValues.setRewrite("ipv6", value)
-            }
+            setRewriteValues={(value) => rewriteValues.setRewrite("ipv6", value)}
           />
         );
       }
       return null;
     case "arp":
-      if (
-        rewriteValues.rewrites["arp-ip"] &&
-        rewriteValues.rewrites["arp-ip"].length > 0
-      ) {
+      if (rewriteValues.rewrites["arp-ip"] && rewriteValues.rewrites["arp-ip"].length > 0) {
         return (
           <ModifiedPcapRecap
             cardTitle="Modified ARP IPs"
             rewriteValues={rewriteValues.rewrites["arp-ip"]}
-            setRewriteValues={(value) =>
-              rewriteValues.setRewrite("arp-ip", value)
-            }
+            setRewriteValues={(value) => rewriteValues.setRewrite("arp-ip", value)}
           />
         );
       }

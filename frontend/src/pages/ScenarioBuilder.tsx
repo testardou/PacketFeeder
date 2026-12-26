@@ -45,9 +45,7 @@ export default function ScenarioBuilder() {
   } = useScenarioRewrites();
 
   const [selectedMode, setSelectedMode] = useState<ReplayModeType>("realTime");
-  const [selectedInterface, setSelectedInterface] = useState<string | null>(
-    null,
-  );
+  const [selectedInterface, setSelectedInterface] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [filterIndex, setFilterIndex] = useState<number | null>(null);
   const [filterRange, setFilterRange] = useState("");
@@ -109,17 +107,11 @@ export default function ScenarioBuilder() {
         }`}
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
-        {sidebarOpen ? (
-          <PanelLeftClose className="size-6" />
-        ) : (
-          <PanelLeftOpen className="size-6" />
-        )}
+        {sidebarOpen ? <PanelLeftClose className="size-6" /> : <PanelLeftOpen className="size-6" />}
       </Button>
       <div className="p-6 space-y-4 max-w-6xl mx-auto">
         <h1 className="text-4xl mx-auto w-fit font-bold">Scenario Builder</h1>
-        {step === 0 && (
-          <ScenarioBuildPhase scenario={scenario} queries={queries} />
-        )}
+        {step === 0 && <ScenarioBuildPhase scenario={scenario} queries={queries} />}
         {step === 1 && (
           <>
             {scenarioInfosMutation.isPending && (

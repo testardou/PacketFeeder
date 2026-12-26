@@ -2,11 +2,7 @@ import { useRef, useState } from "react";
 import { Clock, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type {
-  ImportScenarioResponse,
-  ScenarioItem,
-  ScenarioPcapItem,
-} from "./types";
+import type { ImportScenarioResponse, ScenarioItem, ScenarioPcapItem } from "./types";
 import { PcapItemCard } from "./PcapItemCard";
 import { SleepItemCard } from "./SleepItemCard";
 import { API_CONFIG } from "@/config/api";
@@ -83,9 +79,7 @@ export function TechniqueScenarioList({
     setDragOverIndex(null);
   };
 
-  const parseDropData = (
-    e: React.DragEvent,
-  ): Omit<ScenarioPcapItem, "id"> | null => {
+  const parseDropData = (e: React.DragEvent): Omit<ScenarioPcapItem, "id"> | null => {
     const raw = e.dataTransfer.getData("application/json");
     if (!raw) return null;
     try {
@@ -202,14 +196,10 @@ export function TechniqueScenarioList({
       setScenarioItems(reconstructed);
 
       if (data.missing.length > 0) {
-        alert(
-          `Some techniques were not found and have been skipped:\n${data.missing.join(", ")}`,
-        );
+        alert(`Some techniques were not found and have been skipped:\n${data.missing.join(", ")}`);
       }
     } catch (err) {
-      alert(
-        `Failed to import scenario: ${err instanceof Error ? err.message : "Unknown error"}`,
-      );
+      alert(`Failed to import scenario: ${err instanceof Error ? err.message : "Unknown error"}`);
     } finally {
       setIsImporting(false);
       e.target.value = "";
@@ -247,8 +237,7 @@ export function TechniqueScenarioList({
       const disposition = res.headers.get("Content-Disposition");
       const match = disposition?.match(/filename="?([^"]+)"?/);
       const filename =
-        match?.[1] ??
-        `${(exportFilename || "scenario").replace(/[^a-z0-9-_]/gi, "_")}.json`;
+        match?.[1] ?? `${(exportFilename || "scenario").replace(/[^a-z0-9-_]/gi, "_")}.json`;
 
       const a = document.createElement("a");
       a.href = url;
@@ -259,17 +248,13 @@ export function TechniqueScenarioList({
       URL.revokeObjectURL(url);
       setExportFilename(null);
     } catch (err) {
-      alert(
-        `Failed to export scenario: ${err instanceof Error ? err.message : "Unknown error"}`,
-      );
+      alert(`Failed to export scenario: ${err instanceof Error ? err.message : "Unknown error"}`);
     } finally {
       setIsExporting(false);
     }
   };
 
-  const dropZoneClass = isDragOverContainer
-    ? "border-primary bg-primary/5"
-    : "border-border";
+  const dropZoneClass = isDragOverContainer ? "border-primary bg-primary/5" : "border-border";
 
   return (
     <div className="flex flex-col h-full gap-3">
@@ -313,11 +298,7 @@ export function TechniqueScenarioList({
               >
                 <CardContent className="p-4">
                   {item.type === "pcap" ? (
-                    <PcapItemCard
-                      item={item}
-                      index={index}
-                      onRemove={onRemove}
-                    />
+                    <PcapItemCard item={item} index={index} onRemove={onRemove} />
                   ) : (
                     <SleepItemCard
                       item={item}
@@ -351,11 +332,7 @@ export function TechniqueScenarioList({
           />
           <Dialog>
             <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                className="flex-1"
-                disabled={items.length === 0}
-              >
+              <Button variant="outline" className="flex-1" disabled={items.length === 0}>
                 Export
               </Button>
             </DialogTrigger>
@@ -364,8 +341,8 @@ export function TechniqueScenarioList({
                 <DialogTitle>Export scenario</DialogTitle>
                 <DialogDescription>
                   <div className="flex flex-col gap-2">
-                    Export the current scenario ({items.length} item(s)) as a
-                    JSON file that can be shared and re-imported later.
+                    Export the current scenario ({items.length} item(s)) as a JSON file that can be
+                    shared and re-imported later.
                     <Label>New file name</Label>
                     <Input
                       disabled={items.length === 0}
@@ -396,11 +373,7 @@ export function TechniqueScenarioList({
         </Button>
         <Dialog>
           <DialogTrigger asChild>
-            <Button
-              variant="destructive"
-              className="flex-1"
-              disabled={items.length === 0}
-            >
+            <Button variant="destructive" className="flex-1" disabled={items.length === 0}>
               <Trash2Icon className="h-4 w-4 mr-2" />
               Clear
             </Button>
@@ -409,8 +382,8 @@ export function TechniqueScenarioList({
             <DialogHeader>
               <DialogTitle>Clear scenario?</DialogTitle>
               <DialogDescription>
-                This will remove all {items.length} item(s) from the scenario.
-                This action cannot be undone.
+                This will remove all {items.length} item(s) from the scenario. This action cannot be
+                undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

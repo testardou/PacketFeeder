@@ -2,11 +2,7 @@ import { GripVertical, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ScenarioPcapItem } from "./types";
 import { Separator } from "@/components/ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface PcapItemCardProps {
   item: ScenarioPcapItem;
@@ -39,12 +35,9 @@ export function PcapItemCard({ item, index, onRemove }: PcapItemCardProps) {
                     {item.techniqueId} — {item.technique.mitre.technique_name}
                   </p>
                   <p className="text-xs">{item.dataset.description}</p>
+                  <p className="text-xs text-muted-foreground">{item.technique.mitre.tactics}</p>
                   <p className="text-xs text-muted-foreground">
-                    {item.technique.mitre.tactics}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {item.technique.metadata.domain} ·{" "}
-                    {item.dataset.scope.protocol}
+                    {item.technique.metadata.domain} · {item.dataset.scope.protocol}
                     {item.dataset.scope.ports?.length
                       ? ` · ports: ${item.dataset.scope.ports.join(", ")}`
                       : ""}

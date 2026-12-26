@@ -6,12 +6,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 
 interface IPcapInformationsProps {
   infosMutation?: UseMutationResult<PcapInfoType, Error, string, unknown>;
-  detailsMutation?: UseMutationResult<
-    PacketDetailsType[],
-    Error,
-    string,
-    unknown
-  >;
+  detailsMutation?: UseMutationResult<PacketDetailsType[], Error, string, unknown>;
   selectedFile: string | null;
 }
 
@@ -25,10 +20,7 @@ export const PcapInformations = ({
       <h2 className="text-2xl">Informations</h2>
       <PcapInfos pcapInfos={infosMutation} />
       <PcapRewrite pcapInfos={infosMutation} />
-      <PcapDetails
-        selectedFile={selectedFile}
-        detailsMutation={detailsMutation}
-      />
+      <PcapDetails selectedFile={selectedFile} detailsMutation={detailsMutation} />
     </>
   );
 };

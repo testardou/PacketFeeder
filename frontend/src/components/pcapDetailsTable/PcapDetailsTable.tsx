@@ -36,9 +36,11 @@ interface IPcapDetailsTableProps {
 }
 
 // Custom filter function for IPs and ports
-const ipPortFilterFn: FilterFn<
-  PacketDetailsType | { [key: string]: unknown }
-> = (row, _columnId, filterValue) => {
+const ipPortFilterFn: FilterFn<PacketDetailsType | { [key: string]: unknown }> = (
+  row,
+  _columnId,
+  filterValue,
+) => {
   if (!filterValue) return true;
 
   const searchTerm = filterValue.toLowerCase().trim();
@@ -74,9 +76,7 @@ export const PcapDetailsTable = ({
 
   const packetPayloadMutation = useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(
-        `${pcapUrl(selectedFile ?? "")}/packets/${id}/payload`,
-      );
+      const res = await fetch(`${pcapUrl(selectedFile ?? "")}/packets/${id}/payload`);
 
       if (!res.ok) throw new Error("Erreur API");
 
@@ -97,10 +97,7 @@ export const PcapDetailsTable = ({
 
   type TableRow = PacketDetailsType | { [key: string]: unknown };
 
-  const normalizedData: TableRow[] = useMemo(
-    () => (Array.isArray(data) ? data : []),
-    [data],
-  );
+  const normalizedData: TableRow[] = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   const getProtocolColor = (proto: string) => {
     const protocol = String(proto).toLowerCase();
@@ -138,9 +135,7 @@ export const PcapDetailsTable = ({
         enableSorting: false,
         size: 60,
         cell: ({ row }) => (
-          <div className="font-mono text-sm text-muted-foreground">
-            {row.getValue("id")}
-          </div>
+          <div className="font-mono text-sm text-muted-foreground">{row.getValue("id")}</div>
         ),
       },
       {
@@ -161,11 +156,7 @@ export const PcapDetailsTable = ({
         cell: ({ row }) => {
           const proto = String(row.getValue("proto"));
           return (
-            <div
-              className={`font-semibold text-sm uppercase ${getProtocolColor(
-                proto,
-              )}`}
-            >
+            <div className={`font-semibold text-sm uppercase ${getProtocolColor(proto)}`}>
               {proto}
             </div>
           );
@@ -175,9 +166,7 @@ export const PcapDetailsTable = ({
         accessorKey: "src",
         header: "Source",
         size: 140,
-        cell: ({ row }) => (
-          <div className="font-mono text-sm">{row.getValue("src")}</div>
-        ),
+        cell: ({ row }) => <div className="font-mono text-sm">{row.getValue("src")}</div>,
       },
       {
         accessorKey: "sport",
@@ -196,9 +185,7 @@ export const PcapDetailsTable = ({
         accessorKey: "dst",
         header: "Destination",
         size: 140,
-        cell: ({ row }) => (
-          <div className="font-mono text-sm">{row.getValue("dst")}</div>
-        ),
+        cell: ({ row }) => <div className="font-mono text-sm">{row.getValue("dst")}</div>,
       },
       {
         accessorKey: "dport",
@@ -218,9 +205,7 @@ export const PcapDetailsTable = ({
         header: "Length",
         size: 70,
         cell: ({ row }) => (
-          <div className="font-mono text-sm text-right">
-            {row.getValue("length")}
-          </div>
+          <div className="font-mono text-sm text-right">{row.getValue("length")}</div>
         ),
       },
       {
@@ -232,8 +217,7 @@ export const PcapDetailsTable = ({
           const hasPayload = original?.has_payload ?? false;
           const packetId = String(original?.id ?? row.id);
           const isPayloadLoading =
-            packetPayloadMutation.isPending &&
-            packetPayloadMutation.variables === packetId;
+            packetPayloadMutation.isPending && packetPayloadMutation.variables === packetId;
           const isPayloadShown = shownPayloadId === packetId;
 
           if (!hasPayload) {
@@ -325,19 +309,13 @@ export const PcapDetailsTable = ({
 
   return (
     <>
-      {isPending && (
-        <p className="text-gray-500">Getting packets in progress...</p>
-      )}
+      {isPending && <p className="text-gray-500">Getting packets in progress...</p>}
 
       {data && (
         <div className="w-full flex  gap-6">
           {shownPayloadId ? (
             <div className="flex flex-col gap-2 w-full">
-              <Button
-                className="w-fit"
-                variant="ghost"
-                onClick={() => setShownPayloadId(null)}
-              >
+              <Button className="w-fit" variant="ghost" onClick={() => setShownPayloadId(null)}>
                 ← Back
               </Button>
               <PacketPayload payload={packetPayloadMutation} />
@@ -378,10 +356,7 @@ export const PcapDetailsTable = ({
                 <Table className="w-full">
                   <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
-                      <TableRow
-                        key={headerGroup.id}
-                        className="bg-muted/50 hover:bg-muted/50"
-                      >
+                      <TableRow key={headerGroup.id} className="bg-muted/50 hover:bg-muted/50">
                         {headerGroup.headers.map((header) => {
                           return (
                             <TableHead
@@ -390,10 +365,7 @@ export const PcapDetailsTable = ({
                             >
                               {header.isPlaceholder
                                 ? null
-                                : flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext(),
-                                  )}
+                                : flexRender(header.column.columnDef.header, header.getContext())}
                             </TableHead>
                           );
                         })}
@@ -406,8 +378,7 @@ export const PcapDetailsTable = ({
                         const rowData = row.original as PacketDetailsType;
                         const rowIndex = rowData?.id ?? index;
                         const isHighlighted =
-                          highlightedIndex != null &&
-                          rowIndex === highlightedIndex;
+                          highlightedIndex != null && rowIndex === highlightedIndex;
 
                         return (
                           <TableRow
@@ -421,14 +392,8 @@ export const PcapDetailsTable = ({
                             }`}
                           >
                             {row.getVisibleCells().map((cell) => (
-                              <TableCell
-                                key={cell.id}
-                                className="px-3 py-1.5 text-sm"
-                              >
-                                {flexRender(
-                                  cell.column.columnDef.cell,
-                                  cell.getContext(),
-                                )}
+                              <TableCell key={cell.id} className="px-3 py-1.5 text-sm">
+                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </TableCell>
                             ))}
                           </TableRow>
@@ -436,10 +401,7 @@ export const PcapDetailsTable = ({
                       })
                     ) : (
                       <TableRow>
-                        <TableCell
-                          colSpan={columns.length}
-                          className="h-24 text-center"
-                        >
+                        <TableCell colSpan={columns.length} className="h-24 text-center">
                           No results.
                         </TableCell>
                       </TableRow>
@@ -477,8 +439,7 @@ export const PcapDetailsTable = ({
                       Previous
                     </Button>
                     <span className="text-sm text-muted-foreground px-2">
-                      Page {table.getState().pagination.pageIndex + 1} of{" "}
-                      {table.getPageCount()}
+                      Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
                     </span>
                     <Button
                       variant="outline"
@@ -492,9 +453,7 @@ export const PcapDetailsTable = ({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() =>
-                        table.setPageIndex(table.getPageCount() - 1)
-                      }
+                      onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                       disabled={!table.getCanNextPage()}
                       className="h-7 text-sm"
                     >

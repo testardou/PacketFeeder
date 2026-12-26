@@ -59,10 +59,7 @@ export const ReplayPage = () => {
           infosMutation={infosMutation}
         />
       )}
-      <ReplayConfiguration
-        infosMutation={infosMutation}
-        selectFile={selectFile ?? ""}
-      />
+      <ReplayConfiguration infosMutation={infosMutation} selectFile={selectFile ?? ""} />
     </div>
   );
 };

@@ -2,29 +2,17 @@ import type { PacketDetailsType } from "@/types/types";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { ChevronDownIcon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { PcapDetailsTable } from "@/components/pcapDetailsTable/PcapDetailsTable";
 
 interface IPcapDetailsProps {
-  detailsMutation?: UseMutationResult<
-    PacketDetailsType[],
-    Error,
-    string,
-    unknown
-  >;
+  detailsMutation?: UseMutationResult<PacketDetailsType[], Error, string, unknown>;
   selectedFile: string | null;
 }
 
-export const PcapDetails = ({
-  detailsMutation,
-  selectedFile,
-}: IPcapDetailsProps) => {
+export const PcapDetails = ({ detailsMutation, selectedFile }: IPcapDetailsProps) => {
   return (
     <Card>
       <CardContent>

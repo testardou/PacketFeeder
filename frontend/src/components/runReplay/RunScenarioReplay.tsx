@@ -7,10 +7,7 @@ import type {
   RewriteState,
   RunStatusType,
 } from "@/types/types";
-import type {
-  ScenarioItem,
-  PerPcapRewrites,
-} from "@/components/scenariobuilder/types";
+import type { ScenarioItem, PerPcapRewrites } from "@/components/scenariobuilder/types";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";

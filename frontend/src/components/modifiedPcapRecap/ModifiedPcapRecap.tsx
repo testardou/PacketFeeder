@@ -35,9 +35,7 @@ export const ModifiedPcapRecap = ({
                     className="h-7 w-7"
                     onClick={() =>
                       setRewriteValues(
-                        rewriteValues.filter(
-                          (rewriteValue) => element.old !== rewriteValue.old,
-                        ),
+                        rewriteValues.filter((rewriteValue) => element.old !== rewriteValue.old),
                       )
                     }
                   >

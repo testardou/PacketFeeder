@@ -1,9 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { API_CONFIG } from "@/config/api";
-import type {
-  ScenarioItem,
-  ScenarioInfosResponse,
-} from "@/components/scenariobuilder/types";
+import type { ScenarioItem, ScenarioInfosResponse } from "@/components/scenariobuilder/types";
 
 function toApiItems(items: ScenarioItem[]) {
   return items.map((item) => {
@@ -22,9 +19,7 @@ function toApiItems(items: ScenarioItem[]) {
   });
 }
 
-async function postScenarioInfos(
-  items: ScenarioItem[],
-): Promise<ScenarioInfosResponse> {
+async function postScenarioInfos(items: ScenarioItem[]): Promise<ScenarioInfosResponse> {
   const res = await fetch(`${API_CONFIG.API_BASE}/scenarios/infos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

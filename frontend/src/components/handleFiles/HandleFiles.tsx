@@ -7,19 +7,10 @@ interface IHandleFilesProps {
   selectFile: string | null;
   setSelectFile: (fileName: string | null) => void;
   files?: string[];
-  detailsMutation: UseMutationResult<
-    PacketDetailsType[],
-    Error,
-    string,
-    unknown
-  >;
+  detailsMutation: UseMutationResult<PacketDetailsType[], Error, string, unknown>;
 }
 
-export const HandleFiles = ({
-  selectFile,
-  setSelectFile,
-  detailsMutation,
-}: IHandleFilesProps) => {
+export const HandleFiles = ({ selectFile, setSelectFile, detailsMutation }: IHandleFilesProps) => {
   const pcapFilesMutation = useQuery<PcapFilesType>({
     queryKey: ["pcap_files"],
     queryFn: async () => {

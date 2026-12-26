@@ -1,13 +1,7 @@
 import { TacticSelector } from "@/components/mitre/TacticSelector";
 import { TechniqueSelector } from "@/components/mitre/TechniqueSelector";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { useScenarioBuilderQueries } from "@/hooks/useScenarioBuilderQueries";
 import { useScenarioItems } from "@/hooks/useScenarioItems";
 import { Plus } from "lucide-react";
@@ -18,10 +12,7 @@ interface IScenarioBuildPhaseProps {
   scenario: ReturnType<typeof useScenarioItems>;
 }
 
-export const ScenarioBuildPhase = ({
-  queries,
-  scenario,
-}: IScenarioBuildPhaseProps) => {
+export const ScenarioBuildPhase = ({ queries, scenario }: IScenarioBuildPhaseProps) => {
   const {
     selectFile,
     selectedTactic,

@@ -30,10 +30,7 @@ export const PcapRewriteEntry = ({
 
   return (
     <Card key={entry.index}>
-      <CardHeader
-        className="cursor-pointer select-none"
-        onClick={() => togglePcap(entry.index)}
-      >
+      <CardHeader className="cursor-pointer select-none" onClick={() => togglePcap(entry.index)}>
         <div className="flex items-center gap-3">
           {isExpanded ? (
             <ChevronDown className="h-4 w-4 shrink-0" />
