@@ -1,4 +1,8 @@
 # Commits that only reformat code, one full hash per line. `git blame` skips them once
 # configured with `git config blame.ignoreRevsFile .git-blame-ignore-revs` (done by
 # scripts/setup.sh); GitHub's blame view reads this file on its own.
-# Filled by the formatting pull request (#10).
+
+# #10 style: format python with ruff
+ae3360f84148aeb3941bb82692d506e0f27b8345
+# #10 style: format the frontend with prettier
+3bbdb36f84bcfdf5d990044944857edc79014818
