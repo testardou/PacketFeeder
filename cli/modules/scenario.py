@@ -7,13 +7,14 @@ from cli.mixins.infos import InfosMixin
 from cli.mixins.rewrite import REWRITE_TYPES, RewriteMixin
 from cli.mixins.show import ShowMixin
 from cli.modules.base import BaseModule
-from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM
-from core.utils.get_ifaces import get_ifaces
-from core.pcap.merge_pcaps import merge_pcaps
-from core.utils.parse_mapping import parse_mapping
-from core.replay.replay_with_speed import replay_with_speed
-from core.pcap.import_scenario import resolve_scenario_import
 from core.pcap.export_scenario import build_scenario_export, safe_export_filename
+from core.pcap.import_scenario import resolve_scenario_import
+from core.pcap.merge_pcaps import merge_pcaps
+from core.replay.replay_with_speed import replay_with_speed
+from core.utils.get_ifaces import get_ifaces
+from core.utils.parse_mapping import parse_mapping
+from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM
+
 
 class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
     name = "scenario"
@@ -22,10 +23,17 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
     def __init__(self):
         super().__init__()
         ifaces = get_ifaces()
-        self.register_option('iface','Selected iface where the packets will be sent', required=True, default=ifaces[0])
-        self.register_option("speed", '0 = real-time, 1 = rapide avec progress bar, 2 = full speed.', default=0)
+        self.register_option(
+            "iface",
+            "Selected iface where the packets will be sent",
+            required=True,
+            default=ifaces[0],
+        )
+        self.register_option(
+            "speed", "0 = real-time, 1 = rapide avec progress bar, 2 = full speed.", default=0
+        )
         self.scenario = []
-        self.per_pcap_rewrites = {} 
+        self.per_pcap_rewrites = {}
 
     def do_add(self, args):
         """Add instruction to scenario. add pcap <path> | add sleep <seconds>"""
@@ -33,13 +41,13 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
         if len(parts) < 2:
             print("Usage: add pcap <path> | add sleep <seconds>")
             return
-        if parts[0] == 'pcap':
+        if parts[0] == "pcap":
             pcap = parts[1]
             if not os.path.isfile(pcap):
-                print('Error: PCAP not found')
+                print("Error: PCAP not found")
                 return
             item = {"type": "pcap", "file_path": pcap}
-            match = re.match(r'(t\d+(?:\.\d+)?)_', os.path.basename(pcap), re.IGNORECASE)
+            match = re.match(r"(t\d+(?:\.\d+)?)_", os.path.basename(pcap), re.IGNORECASE)
             if match:
                 item["techniqueId"] = match.group(1).upper()
             self.scenario.append(item)
@@ -80,7 +88,7 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
             elif item["type"] == "sleep":
                 print(f"  [{i}] sleep: {item['duration']}s")
         if self.rewrites:
-            print(f"\n  Global rewrites:")
+            print("\n  Global rewrites:")
             for rtype, mappings in self.rewrites.items():
                 print(f"    {rtype}: {' '.join(f'{k}={v}' for k, v in mappings.items())}")
 
@@ -123,9 +131,9 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
             print(f"Error: file not found: {path}")
             return
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 parsed = json.load(f)
-        except (json.JSONDecodeError, IOError) as e:
+        except (OSError, json.JSONDecodeError) as e:
             print(f"Error reading file: {e}")
             return
         if not isinstance(parsed.get("items"), list):
@@ -179,58 +187,59 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
 
     def do_move(self, args):
         """Move an item: move <from_index> <to_index>"""
-        parts = args.strip().split()                                                                      
-        if len(parts) != 2:                                                                               
-            print("Usage: move <from_index> <to_index>")                                                  
-            return                                                                                        
-        if not parts[0].isdigit() or not parts[1].isdigit():
-            print("Usage: move <from_index> <to_index>")                                                  
+        parts = args.strip().split()
+        if len(parts) != 2:
+            print("Usage: move <from_index> <to_index>")
             return
-        src = int(parts[0])                                                                               
+        if not parts[0].isdigit() or not parts[1].isdigit():
+            print("Usage: move <from_index> <to_index>")
+            return
+        src = int(parts[0])
         dst = int(parts[1])
-        if src < 0 or src >= len(self.scenario) or dst < 0 or dst >= len(self.scenario):                  
+        if src < 0 or src >= len(self.scenario) or dst < 0 or dst >= len(self.scenario):
             print(f"Invalid index. Range: 0-{len(self.scenario) - 1}")
-            return                                                                                        
+            return
         item = self.scenario.pop(src)
-        self.scenario.insert(dst, item)                                                                   
+        self.scenario.insert(dst, item)
         # Reindex per_pcap_rewrites
-        src_rw = self.per_pcap_rewrites.pop(str(src), None)                                               
+        src_rw = self.per_pcap_rewrites.pop(str(src), None)
         new_rewrites = {}
-        for key, value in self.per_pcap_rewrites.items():                                                 
+        for key, value in self.per_pcap_rewrites.items():
             k = int(key)
-            if src < dst:                                                                                 
-                if src < k <= dst:                                                                        
+            if src < dst:
+                if src < k <= dst:
                     new_rewrites[str(k - 1)] = value
-                else:                                                                                     
-                    new_rewrites[key] = value
-            else:                                                                                         
-                if dst <= k < src:
-                    new_rewrites[str(k + 1)] = value                                                      
                 else:
                     new_rewrites[key] = value
-        if src_rw:                                                                                        
+            else:
+                if dst <= k < src:
+                    new_rewrites[str(k + 1)] = value
+                else:
+                    new_rewrites[key] = value
+        if src_rw:
             new_rewrites[str(dst)] = src_rw
-        self.per_pcap_rewrites = new_rewrites                                                             
+        self.per_pcap_rewrites = new_rewrites
         print(f"[Scenario] Moved index {src} -> {dst}")
-
 
     def do_rewrite(self, args):
         """Rewrites: rewrite <type> <old=new> (global) | rewrite <index> <type> <old=new> (per-pcap) | rewrite show | rewrite clear"""
         parts = args.strip().split()
         if not parts:
-            print("Usage: rewrite <type> <old=new> | rewrite <index> <type> <old=new> | rewrite show | rewrite clear")
+            print(
+                "Usage: rewrite <type> <old=new> | rewrite <index> <type> <old=new> | rewrite show | rewrite clear"
+            )
             print(f"Types: {', '.join(REWRITE_TYPES)}")
             return
-        if parts[0].isdigit():                                                                                                                                                                                           
+        if parts[0].isdigit():
             index = int(parts[0])
-            if index < 0 or index >= len(self.scenario):                                                                                                                                                                    
+            if index < 0 or index >= len(self.scenario):
                 print(f"Invalid index. Range: 0-{len(self.scenario) - 1}")
-                return                                                                                                                                                                                                   
-            if self.scenario[index]["type"] != "pcap":
-                print(f"Index {index} is not a pcap item")                                                                                                                                                               
                 return
-            self._per_pcap_rewrite(index, parts[1:])                                                                                                                                                                     
-            return      
+            if self.scenario[index]["type"] != "pcap":
+                print(f"Index {index} is not a pcap item")
+                return
+            self._per_pcap_rewrite(index, parts[1:])
+            return
         super().do_rewrite(args)
 
     def _per_pcap_rewrite(self, index, parts):
@@ -250,7 +259,9 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
         if cmd == "clear":
             if len(parts) > 1 and parts[1] in REWRITE_TYPES:
                 if key in self.per_pcap_rewrites:
-                    self.per_pcap_rewrites[key].pop(REWRITE_KEY_TO_PARAM.get(parts[1], parts[1]), None)
+                    self.per_pcap_rewrites[key].pop(
+                        REWRITE_KEY_TO_PARAM.get(parts[1], parts[1]), None
+                    )
                 print(f"Cleared {parts[1]} rewrites for index {index}")
             else:
                 self.per_pcap_rewrites.pop(key, None)
@@ -273,14 +284,16 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
         if param_name not in self.per_pcap_rewrites[key]:
             self.per_pcap_rewrites[key][param_name] = {}
         self.per_pcap_rewrites[key][param_name].update(new_mappings)
-        print(f"[Rewrite pcap {index}] {cmd}: {' '.join(f'{k}={v}' for k, v in self.per_pcap_rewrites[key][param_name].items())}")
+        print(
+            f"[Rewrite pcap {index}] {cmd}: {' '.join(f'{k}={v}' for k, v in self.per_pcap_rewrites[key][param_name].items())}"
+        )
 
     def _execute(self):
         if not self.scenario:
             print("Scenario is empty. Use 'add pcap <path>' to add items.")
             return
-        iface = self.get_option('iface')
-        speed = int(self.get_option('speed'))
+        iface = self.get_option("iface")
+        speed = int(self.get_option("speed"))
         global_rw = None
         if self.rewrites:
             global_rw = {}
@@ -295,5 +308,3 @@ class ScenarioModule(ShowMixin, RewriteMixin, InfosMixin, BaseModule):
         print(f"[Scenario] {len(packets)} packets, {duration:.1f}s total duration")
         replay_with_speed(packets=packets, iface=iface, speed=speed)
         print("[Scenario] Done.")
-
-        

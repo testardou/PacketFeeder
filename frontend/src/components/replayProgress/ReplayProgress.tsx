@@ -14,11 +14,7 @@ interface IReplayProgressProps {
   loading?: boolean;
 }
 
-export const ReplayProgress = ({
-  socketData,
-  mode,
-  loading,
-}: IReplayProgressProps) => {
+export const ReplayProgress = ({ socketData, mode, loading }: IReplayProgressProps) => {
   if (!socketData) return null;
 
   if (loading) return <p className="text-gray-500">Analyse en cours…</p>;

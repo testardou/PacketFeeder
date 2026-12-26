@@ -16,10 +16,7 @@ type ReplayAction =
   | { type: "SET_FILTER_RANGE"; payload: string }
   | { type: "RESET" };
 
-export const replayReducer = (
-  state: ReplayState,
-  action: ReplayAction,
-): ReplayState => {
+export const replayReducer = (state: ReplayState, action: ReplayAction): ReplayState => {
   switch (action.type) {
     case "SET_STEP_INDEX":
       return { ...state, stepIndex: action.payload };

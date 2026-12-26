@@ -40,9 +40,7 @@ export const ReplayFilter = ({
     if (filterRange !== "") return "range";
     return "all";
   };
-  const [filterMode, setFilterMode] = useState<FilterMode>(() =>
-    getCurrentMode(),
-  );
+  const [filterMode, setFilterMode] = useState<FilterMode>(() => getCurrentMode());
 
   const handleModeChange = (mode: FilterMode) => {
     setFilterMode(mode);
@@ -86,9 +84,7 @@ export const ReplayFilter = ({
 
   return (
     <div className="flex flex-col gap-2 text-sm font-medium">
-      <span>
-        Packet Selection{totalPackets ? ` (${totalPackets} packets)` : ""}
-      </span>
+      <span>Packet Selection{totalPackets ? ` (${totalPackets} packets)` : ""}</span>
       <div className="flex flex-row gap-4 items-center">
         <Select
           disabled={disabled}
@@ -119,9 +115,7 @@ export const ReplayFilter = ({
               onChange={(e) => handleIndexChange(e.target.value)}
               className="w-24 h-8"
             />
-            {indexError && (
-              <span className="text-destructive text-xs">{indexError}</span>
-            )}
+            {indexError && <span className="text-destructive text-xs">{indexError}</span>}
           </div>
         )}
 
@@ -154,9 +148,7 @@ export const ReplayFilter = ({
               }}
               className="w-20 h-8"
             />
-            {rangeError && (
-              <span className="text-destructive text-xs">{rangeError}</span>
-            )}
+            {rangeError && <span className="text-destructive text-xs">{rangeError}</span>}
           </div>
         )}
       </div>

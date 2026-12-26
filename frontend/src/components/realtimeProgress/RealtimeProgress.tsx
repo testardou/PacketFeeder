@@ -13,8 +13,7 @@ interface IReplayProgressProps {
 
 export const RealtimeProgress = ({ socketData }: IReplayProgressProps) => {
   const [nextPacketCountdown, setNextPacketCountdown] = useState<number>(0);
-  const [remainingTimeCountdown, setRemainingTimeCountdown] =
-    useState<number>(0);
+  const [remainingTimeCountdown, setRemainingTimeCountdown] = useState<number>(0);
 
   useEffect(() => {
     if (!socketData?.next_packet || socketData.next_packet <= 0) {

@@ -10,14 +10,17 @@ Event types emitted (see backend.schemas.socket_events for schemas):
 - replay_error: ReplayErrorSchema - Error notifications (from replay_loop)
 - replay_done: ReplayDoneSchema - Completion notification (from replay_loop)
 """
+
 import logging
-from flask_socketio import Namespace, emit
+
 from flask import request
+from flask_socketio import Namespace, emit
 
 logger = logging.getLogger(__name__)
 
 should_run: dict[str, bool] = {}
 running_status: dict[str, bool] = {}  # Track running status per SID
+
 
 class ReplayNamespace(Namespace):
     def on_connect(self):
@@ -60,7 +63,7 @@ class ReplayNamespace(Namespace):
         emit("stop_confirmed", {"sid": sid, "stopped": True}, namespace="/realtime")
         # Type: RunStatusSchema
         emit("run_status", {"sid": sid, "running": False}, namespace="/realtime")
-    
+
     def on_get_status(self):
         """
         Request current running status.
@@ -70,5 +73,3 @@ class ReplayNamespace(Namespace):
         is_running = running_status.get(sid, False)
         # Type: RunStatusSchema
         emit("run_status", {"sid": sid, "running": is_running}, namespace="/realtime")
-
-

@@ -1,8 +1,8 @@
 class RunError(Exception):
     """Classe mère de toutes les erreurs métier du run."""
 
-    code = "run_error"          # identifiant stable, pour le front et les logs
-    message = "Run error"       # message par défaut, sûr à montrer au client
+    code = "run_error"  # identifiant stable, pour le front et les logs
+    message = "Run error"  # message par défaut, sûr à montrer au client
 
     def __init__(self, message=None):
         super().__init__(message or self.message)

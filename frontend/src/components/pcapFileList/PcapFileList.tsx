@@ -9,11 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  useMutation,
-  useQueryClient,
-  type UseMutationResult,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 import type { PacketDetailsType } from "@/types/types";
 import { FileScrollArea } from "@/components/fileScrollArea/FileScrollArea";
@@ -29,12 +25,7 @@ interface PcapFileListProps {
   selectFile: string | null;
   setSelectFile: (fileName: string | null) => void;
   pcaFilesloading?: boolean;
-  detailsMutation: UseMutationResult<
-    PacketDetailsType[],
-    Error,
-    string,
-    unknown
-  >;
+  detailsMutation: UseMutationResult<PacketDetailsType[], Error, string, unknown>;
 }
 
 export const PcapFileList = ({
@@ -49,9 +40,7 @@ export const PcapFileList = ({
   const { resetRewrites, rewriteState, rewriteValues } = useRewriteContext();
   const [fileName, setFileName] = useState<string | null>(null);
 
-  const hasRewrites = REWRITE_KEYS.some(
-    (key) => rewriteValues.rewrites[key].length > 0,
-  );
+  const hasRewrites = REWRITE_KEYS.some((key) => rewriteValues.rewrites[key].length > 0);
 
   const deleteMutation = useMutation({
     mutationFn: async (file: string) => {
@@ -107,10 +96,7 @@ export const PcapFileList = ({
       />
       <div className="flex flex-col justify-end gap-3">
         {selectFile && hasRewrites && (
-          <Dialog
-            open={isRiwrittenDialogOpen}
-            onOpenChange={setIsRiwrittenDialogOpen}
-          >
+          <Dialog open={isRiwrittenDialogOpen} onOpenChange={setIsRiwrittenDialogOpen}>
             <DialogTrigger asChild>
               <Button type="submit" disabled={!hasRewrites}>
                 Save rewritten pcap
@@ -155,8 +141,8 @@ export const PcapFileList = ({
             <DialogHeader>
               <DialogTitle>Confirm deletion</DialogTitle>
               <DialogDescription>
-                Are you sure you want to delete the file{" "}
-                <strong>{selectFile}</strong>? This action cannot be undone.
+                Are you sure you want to delete the file <strong>{selectFile}</strong>? This action
+                cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

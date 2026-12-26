@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from sqlalchemy import CheckConstraint, DateTime, Integer, Text, func
@@ -10,15 +9,16 @@ from backend.db import Base
 MODES = ("realtime", "faster", "fastest")
 STATUSES = ("pending", "running", "done", "failed", "stopped")
 
+
 class Run(Base):
-    __tablename__ = 'runs'
+    __tablename__ = "runs"
     __table_args__ = (
         CheckConstraint(
-            f"mode IN {MODES}",      
+            f"mode IN {MODES}",
             name="mode_valid",
         ),
         CheckConstraint(
-            f"status IN {STATUSES}",      
+            f"status IN {STATUSES}",
             name="status_valid",
         ),
     )

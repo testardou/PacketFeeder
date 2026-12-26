@@ -1,5 +1,6 @@
-from scapy.layers.inet import IP, TCP, UDP, ICMP
+from scapy.layers.inet import ICMP, IP, TCP, UDP
 from scapy.layers.l2 import ARP
+
 
 def parse_tcp_packet(pkt, index=None):
     ip = pkt.getlayer(IP)
@@ -24,6 +25,7 @@ def parse_tcp_packet(pkt, index=None):
         "payload_len": len(payload),
     }
 
+
 def parse_udp_packet(pkt, index=None):
     ip = pkt.getlayer(IP)
     udp = pkt.getlayer(UDP)
@@ -46,6 +48,7 @@ def parse_udp_packet(pkt, index=None):
         "has_payload": has_payload,
         "payload_len": len(payload),
     }
+
 
 def parse_icmp_packet(pkt, index=None):
     ip = pkt.getlayer(IP)
@@ -70,6 +73,7 @@ def parse_icmp_packet(pkt, index=None):
         "payload_len": len(payload),
     }
 
+
 def parse_arp_packet(pkt, index=None):
     arp = pkt.getlayer(ARP)
 
@@ -88,6 +92,7 @@ def parse_arp_packet(pkt, index=None):
         "has_payload": False,
         "payload_len": 0,
     }
+
 
 def parse_ip_other(pkt, index=None):
     ip = pkt.getlayer(IP)
@@ -110,6 +115,7 @@ def parse_ip_other(pkt, index=None):
         "has_payload": has_payload,
         "payload_len": len(payload),
     }
+
 
 def parse_packet(pkt, index):
     if pkt.haslayer(TCP):

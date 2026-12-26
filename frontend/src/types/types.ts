@@ -27,16 +27,7 @@ export type NewValuesPcapType = { old: string; new: string };
 
 export type ReplayModeType = "realTime" | "fast" | "fastest" | "step";
 
-export type ProtocolType =
-  | "ip"
-  | "ipv6"
-  | "mac"
-  | "tcp"
-  | "udp"
-  | "icmp"
-  | "arp"
-  | "dns"
-  | null;
+export type ProtocolType = "ip" | "ipv6" | "mac" | "tcp" | "udp" | "icmp" | "arp" | "dns" | null;
 
 export type ProtocolDataType = {
   key: ProtocolType;

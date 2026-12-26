@@ -19,9 +19,9 @@ def list_tactics():
     tactics = []
     for file_path in tactics_dir.glob("*.json"):
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 tactic_data = json.load(f)
-        except (json.JSONDecodeError, IOError) as e:
+        except (OSError, json.JSONDecodeError) as e:
             print(f"[mitre] Warning: Error reading {file_path.name}: {e}", file=sys.stderr)
             continue
 

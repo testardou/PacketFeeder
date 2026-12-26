@@ -1,25 +1,27 @@
-
 import argparse
 import sys
+
+from cli.argparse import mitre, print_pcap_infos, replay, rewrite_pcap
 from cli.console import PacketFeederConsole
-from cli.argparse import print_pcap_infos
-from cli.argparse import replay
-from cli.argparse import rewrite_pcap
-from cli.argparse import mitre
+
 
 def main():
     parser = argparse.ArgumentParser(
         prog="packetsFeeder",
-        description="Pcap Feeder - replay PCAP & mitre based PCAPS for IDS testing"
+        description="Pcap Feeder - replay PCAP & mitre based PCAPS for IDS testing",
     )
-    
-    parser.add_argument("-x", nargs=argparse.REMAINDER, help="Execute a command directly (e.g. -x replay --pcap test.pcap)")
+
+    parser.add_argument(
+        "-x",
+        nargs=argparse.REMAINDER,
+        help="Execute a command directly (e.g. -x replay --pcap test.pcap)",
+    )
     args = parser.parse_args()
 
     if args.x is not None:
         if not args.x:
-          print("Usage: packetFeeder.py -x <command> [args...]")
-          sys.exit(1)
+            print("Usage: packetFeeder.py -x <command> [args...]")
+            sys.exit(1)
         sub_parser = argparse.ArgumentParser()
         subparsers = sub_parser.add_subparsers(dest="mode", required=True)
         replay.add_parser(subparsers)
@@ -30,6 +32,7 @@ def main():
         sub_args.func(sub_args)
     else:
         PacketFeederConsole().cmdloop()
+
 
 if __name__ == "__main__":
     main()

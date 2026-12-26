@@ -1,10 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, type UseMutationResult } from "@tanstack/react-query";
-import type {
-  InterfacesType,
-  PcapInfoType,
-  ReplayModeType,
-} from "@/types/types";
+import type { InterfacesType, PcapInfoType, ReplayModeType } from "@/types/types";
 import { SelectInterface } from "@/components/selectInterface/SelectInterface";
 import { SelectReplayModes } from "@/components/selectReplayModes/SelectReplayModes";
 import { ReplayFilter } from "@/components/replayFilter/ReplayFilter";
@@ -17,16 +13,11 @@ interface ReplayConfigurationProps {
   infosMutation: UseMutationResult<PcapInfoType, Error, string, unknown>;
 }
 
-export function ReplayConfiguration({
-  selectFile,
-  infosMutation,
-}: ReplayConfigurationProps) {
+export function ReplayConfiguration({ selectFile, infosMutation }: ReplayConfigurationProps) {
   const { rewriteValues, resetRewrites } = useRewriteContext();
 
   const [selectedMode, setSelectedMode] = useState<ReplayModeType>("realTime");
-  const [selectedInterface, setSelectedInterface] = useState<string | null>(
-    null,
-  );
+  const [selectedInterface, setSelectedInterface] = useState<string | null>(null);
 
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [filterIndex, setFilterIndex] = useState<number | null>(null);
@@ -40,17 +31,16 @@ export function ReplayConfiguration({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectFile]);
 
-  const { data: ifaces_list, isLoading: interfacesLoading } =
-    useQuery<InterfacesType>({
-      queryKey: ["interfaces"],
-      queryFn: async () => {
-        const res = await fetch(`${API_CONFIG.API_BASE}/interfaces`);
-        if (!res.ok) {
-          throw new Error("Erreur API");
-        }
-        return res.json();
-      },
-    });
+  const { data: ifaces_list, isLoading: interfacesLoading } = useQuery<InterfacesType>({
+    queryKey: ["interfaces"],
+    queryFn: async () => {
+      const res = await fetch(`${API_CONFIG.API_BASE}/interfaces`);
+      if (!res.ok) {
+        throw new Error("Erreur API");
+      }
+      return res.json();
+    },
+  });
 
   if (interfacesLoading) {
     return <p>Loading interfaces...</p>;

@@ -1,5 +1,5 @@
-from scapy.layers.inet import IP, TCP, UDP, ICMP
-from scapy.layers.l2 import ARP
+from scapy.layers.inet import ICMP, IP, TCP, UDP
+
 
 def payload_packet(pkt):
     """
@@ -28,14 +28,14 @@ def payload_packet(pkt):
         if ip and ip.payload:
             raw_payload = bytes(ip.payload)
             return raw_payload.hex()
-    
+
     # Fallback: try to get payload from packet directly
-    if hasattr(pkt, 'payload') and pkt.payload:
+    if hasattr(pkt, "payload") and pkt.payload:
         try:
             raw_payload = bytes(pkt.payload)
             return raw_payload.hex()
         except Exception:
             pass
-    
+
     # No payload found
     return ""

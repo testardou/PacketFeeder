@@ -10,20 +10,9 @@ interface IPcapProtocolsScrollAreaProps {
   pcapInfosData?: PcapInfoType;
 }
 
-type ProtocolType =
-  | "ip"
-  | "ipv6"
-  | "mac"
-  | "tcp"
-  | "udp"
-  | "icmp"
-  | "arp"
-  | "dns"
-  | null;
+type ProtocolType = "ip" | "ipv6" | "mac" | "tcp" | "udp" | "icmp" | "arp" | "dns" | null;
 
-export const PcapProtocolsScrollArea = ({
-  pcapInfosData,
-}: IPcapProtocolsScrollAreaProps) => {
+export const PcapProtocolsScrollArea = ({ pcapInfosData }: IPcapProtocolsScrollAreaProps) => {
   const protocols = pcapInfosData?.protocols;
   const [selectedProtocol, setSelectedProtocol] = useState<ProtocolType>(null);
 
@@ -38,11 +27,7 @@ export const PcapProtocolsScrollArea = ({
   const portRegex = /^[0-9]+$/;
 
   if (!protocols) {
-    return (
-      <div className="p-4 text-sm text-muted-foreground">
-        No protocols available
-      </div>
-    );
+    return <div className="p-4 text-sm text-muted-foreground">No protocols available</div>;
   }
 
   const availableProtocols = [
@@ -100,9 +85,7 @@ export const PcapProtocolsScrollArea = ({
 
   if (availableProtocols.length === 0) {
     return (
-      <div className="p-4 text-sm text-muted-foreground">
-        No protocols found in this PCAP file
-      </div>
+      <div className="p-4 text-sm text-muted-foreground">No protocols found in this PCAP file</div>
     );
   }
 
@@ -118,14 +101,10 @@ export const PcapProtocolsScrollArea = ({
               {availableProtocols.map((protocol) => (
                 <Button
                   key={protocol.key}
-                  variant={
-                    selectedProtocol === protocol.key ? "default" : "outline"
-                  }
+                  variant={selectedProtocol === protocol.key ? "default" : "outline"}
                   className="w-full justify-start"
                   onClick={() =>
-                    setSelectedProtocol(
-                      selectedProtocol === protocol.key ? null : protocol.key,
-                    )
+                    setSelectedProtocol(selectedProtocol === protocol.key ? null : protocol.key)
                   }
                 >
                   {protocol.label} ({protocol.count})
@@ -140,18 +119,13 @@ export const PcapProtocolsScrollArea = ({
           <Card className="h-96 border-2 bg-muted/50 ">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
-                {
-                  availableProtocols.find((p) => p.key === selectedProtocol)
-                    ?.label
-                }
+                {availableProtocols.find((p) => p.key === selectedProtocol)?.label}
               </CardTitle>
             </CardHeader>
             <div className="px-6 pb-6">
               <ProtocolData
                 selectedProtocol={selectedProtocol}
-                protocol={availableProtocols.find(
-                  (p) => p.key === selectedProtocol,
-                )}
+                protocol={availableProtocols.find((p) => p.key === selectedProtocol)}
                 ipv4Regex={ipv4Regex}
                 ipv6Regex={ipv6Regex}
                 macAddrRegex={macAddrRegex}
@@ -163,9 +137,7 @@ export const PcapProtocolsScrollArea = ({
         )}
       </div>
       <div className="flex-1">
-        {selectedProtocol && (
-          <SelectedProtocolModifications selectedProtocol={selectedProtocol} />
-        )}
+        {selectedProtocol && <SelectedProtocolModifications selectedProtocol={selectedProtocol} />}
       </div>
     </div>
   );

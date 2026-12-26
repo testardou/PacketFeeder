@@ -33,11 +33,7 @@ const replayModes: SelectReplayModeType[] = [
   },
 ];
 
-export const SelectReplayModes = ({
-  selected,
-  setSelected,
-  disabled,
-}: ISelectReplayModesProps) => {
+export const SelectReplayModes = ({ selected, setSelected, disabled }: ISelectReplayModesProps) => {
   return (
     <div className="flex flex-col gap-2 text-sm font-medium">
       <span>Replay Mode</span>

@@ -1,11 +1,5 @@
 import { ScrollAreaModify } from "@/components/scrollAreaModify/ScrollAreaModify";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { PcapInfoType } from "@/types/types";
@@ -41,9 +35,7 @@ export const PcapRewriteInfos = ({
       <Card className="flex-1">
         <CardHeader>
           <CardTitle>IPs</CardTitle>
-          <CardDescription>
-            Total: {pcapInfosData?.protocols?.ips.length ?? 0}
-          </CardDescription>
+          <CardDescription>Total: {pcapInfosData?.protocols?.ips.length ?? 0}</CardDescription>
         </CardHeader>
         <CardContent>
           <ScrollAreaModify
@@ -61,9 +53,7 @@ export const PcapRewriteInfos = ({
       <Card className="flex-1">
         <CardHeader>
           <CardTitle>MACs</CardTitle>
-          <CardDescription>
-            Total: {pcapInfosData?.protocols?.macs.length ?? 0}
-          </CardDescription>
+          <CardDescription>Total: {pcapInfosData?.protocols?.macs.length ?? 0}</CardDescription>
         </CardHeader>
         <CardContent>
           <ScrollAreaModify

@@ -11,12 +11,7 @@ interface SleepItemCardProps {
   onUpdateDuration: (id: string, duration: number) => void;
 }
 
-export function SleepItemCard({
-  item,
-  index,
-  onRemove,
-  onUpdateDuration,
-}: SleepItemCardProps) {
+export function SleepItemCard({ item, index, onRemove, onUpdateDuration }: SleepItemCardProps) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex flex-row justify-between w-full">
@@ -31,9 +26,7 @@ export function SleepItemCard({
           </div>
           <div className="flex items-center gap-3 flex-1">
             <Clock className="h-4 w-4 text-yellow-600 dark:text-yellow-400 shrink-0" />
-            <span className="text-sm font-medium text-yellow-600 dark:text-yellow-400">
-              Sleep
-            </span>
+            <span className="text-sm font-medium text-yellow-600 dark:text-yellow-400">Sleep</span>
           </div>
         </div>
         <Button

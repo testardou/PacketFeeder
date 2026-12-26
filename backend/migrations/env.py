@@ -5,17 +5,17 @@ Il dit à Alembic deux choses :
 - où est la base : DATABASE_URL, lue par load_config(), la même source que l'application ;
 - à quoi elle doit ressembler : Base.metadata, le catalogue des tables déclarées par les modèles.
 """
+
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from backend.config import load_config
-from backend.db import Base
-
 # Import indispensable : une table ne s'inscrit dans Base.metadata qu'à l'import de son modèle.
 # Sans lui, --autogenerate croirait la table absente du code, et générerait un DROP TABLE.
 import backend.runs.models  # noqa: F401
+from backend.config import load_config
+from backend.db import Base
 
 config = context.config
 

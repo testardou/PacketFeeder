@@ -2,14 +2,16 @@
 Route for replaying a scenario of PCAPs with per-pcap and global rewrites.
 Merges, rewrites, and replays in memory — no file written.
 """
-from flask import request, jsonify, current_app
+
+from flask import current_app, jsonify, request
 from flask_smorest import Blueprint
 from scapy.all import rdpcap
-from backend.utils.validate_file_path import validate_file_path_auto
+
+from backend.extension import socketio
 from backend.replay.merge_rewrites import merge_rewrite_maps
 from backend.replay.replay_loop import replay_loop_common
-from backend.sockets.realtime import should_run, running_status
-from backend.extension import socketio
+from backend.sockets.realtime import running_status, should_run
+from backend.utils.validate_file_path import validate_file_path_auto
 from core.pcap.rewrite_packets import rewrite_packets
 
 replay_scenario_bp = Blueprint("replay_scenario", __name__, url_prefix="/api")
@@ -79,20 +81,26 @@ def replay_scenario():
             file_path, err = validate_file_path_auto(pcap_file)
             if err:
                 response, status = err
-                return jsonify({"error": f"Item {i}: {response.get_json().get('error', 'invalid file')}"}), status
+                return jsonify(
+                    {"error": f"Item {i}: {response.get_json().get('error', 'invalid file')}"}
+                ), status
 
-            validated.append({
-                "type": "pcap",
-                "file_path": file_path,
-                "item_index": i,
-                "pcap_index": pcap_index,
-            })
+            validated.append(
+                {
+                    "type": "pcap",
+                    "file_path": file_path,
+                    "item_index": i,
+                    "pcap_index": pcap_index,
+                }
+            )
             pcap_index += 1
 
         elif item_type == "sleep":
             duration = item.get("duration")
             if duration is None or not isinstance(duration, (int, float)) or duration < 0:
-                return jsonify({"error": f"Item {i}: 'duration' must be a non-negative number"}), 400
+                return jsonify(
+                    {"error": f"Item {i}: 'duration' must be a non-negative number"}
+                ), 400
             validated.append({"type": "sleep", "duration": duration})
 
         else:
@@ -111,7 +119,9 @@ def replay_scenario():
             packets = rdpcap(entry["file_path"])
         except Exception as e:
             current_app.logger.error("Failed to read PCAP %s: %s", entry["file_path"], str(e))
-            return jsonify({"error": f"Failed to read PCAP file at index {entry['item_index']}"}), 500
+            return jsonify(
+                {"error": f"Failed to read PCAP file at index {entry['item_index']}"}
+            ), 500
 
         if len(packets) == 0:
             continue
@@ -153,8 +163,10 @@ def replay_scenario():
             start = int(start_str.strip())
             end = int(end_str.strip())
             if start < 0 or end >= total_packets or start > end:
-                return jsonify({"error": f"Range {start}-{end} out of bounds (0-{total_packets - 1})"}), 400
-            merged_packets = merged_packets[start:end + 1]
+                return jsonify(
+                    {"error": f"Range {start}-{end} out of bounds (0-{total_packets - 1})"}
+                ), 400
+            merged_packets = merged_packets[start : end + 1]
         except (ValueError, TypeError):
             return jsonify({"error": "Invalid range value"}), 400
 
@@ -170,13 +182,17 @@ def replay_scenario():
         socketio.start_background_task(do_replay)
         current_app.logger.info(
             "scenario replay started: %d packets on %s (mode=%s)",
-            len(merged_packets), iface, replay_mode,
+            len(merged_packets),
+            iface,
+            replay_mode,
         )
-        return jsonify({
-            "message": "scenario replay started",
-            "packet_count": len(merged_packets),
-            "mode": replay_mode,
-        }), 200
+        return jsonify(
+            {
+                "message": "scenario replay started",
+                "packet_count": len(merged_packets),
+                "mode": replay_mode,
+            }
+        ), 200
     except Exception as e:
         current_app.logger.error("Error starting scenario replay: %s", str(e))
         running_status[sid] = False

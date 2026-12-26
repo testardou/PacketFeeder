@@ -49,35 +49,19 @@ export function DatasetFilters({
         category = "ports";
       }
       // Short words (2-4 characters) in uppercase = protocols/acronyms
-      else if (
-        filter.length >= 2 &&
-        filter.length <= 4 &&
-        filter === filter.toUpperCase()
-      ) {
+      else if (filter.length >= 2 && filter.length <= 4 && filter === filter.toUpperCase()) {
         category = "protocols";
       }
       // Very short words (3-5 characters) in lowercase = services/acronyms
-      else if (
-        filter.length >= 3 &&
-        filter.length <= 5 &&
-        /^[a-z]+$/.test(filter)
-      ) {
+      else if (filter.length >= 3 && filter.length <= 5 && /^[a-z]+$/.test(filter)) {
         category = "services";
       }
       // Short words (4-6 characters) = attributes/criticality
-      else if (
-        filter.length >= 4 &&
-        filter.length <= 6 &&
-        /^[a-z]+$/.test(filter)
-      ) {
+      else if (filter.length >= 4 && filter.length <= 6 && /^[a-z]+$/.test(filter)) {
         category = "attributes";
       }
       // Medium words (7-10 characters) = types/actions
-      else if (
-        filter.length >= 7 &&
-        filter.length <= 10 &&
-        /^[a-z]+$/.test(filter)
-      ) {
+      else if (filter.length >= 7 && filter.length <= 10 && /^[a-z]+$/.test(filter)) {
         category = "scanType";
       }
       // Long words (>10 characters) or with hyphens = tools/compounds
@@ -136,12 +120,7 @@ export function DatasetFilters({
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Filters</h3>
         {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClearFilters}
-            className="h-7 text-xs"
-          >
+          <Button variant="ghost" size="sm" onClick={onClearFilters} className="h-7 text-xs">
             <X className="h-3 w-3 mr-1" />
             Reset
           </Button>
@@ -151,9 +130,7 @@ export function DatasetFilters({
       <div className="space-y-3">
         {filterGroups.map((group) => (
           <div key={group.category}>
-            <p className="text-xs font-medium text-muted-foreground mb-2">
-              {group.category}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground mb-2">{group.category}</p>
             <div className="flex flex-wrap gap-2">
               {group.filters.map((filter) => (
                 <FilterButton

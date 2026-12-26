@@ -1,9 +1,5 @@
 import type { PcapDataset, Technique } from "@/types/mitre";
-import type {
-  NewValuesPcapType,
-  PcapInfoType,
-  RewriteState,
-} from "@/types/types";
+import type { NewValuesPcapType, PcapInfoType, RewriteState } from "@/types/types";
 
 export interface ScenarioPcapItem {
   type: "pcap";
@@ -46,8 +42,7 @@ export interface ScenarioInfosResponse {
 export type PerPcapRewrites = Record<string, RewriteState>;
 
 export type ImportScenarioResponseItem =
-  | Omit<ScenarioPcapItem, "id">
-  | Omit<ScenarioSleepItem, "id">;
+  Omit<ScenarioPcapItem, "id"> | Omit<ScenarioSleepItem, "id">;
 
 export interface ImportScenarioResponse {
   items: ImportScenarioResponseItem[];

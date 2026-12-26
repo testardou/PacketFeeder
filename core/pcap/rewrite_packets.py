@@ -1,4 +1,13 @@
-def rewrite_packets(packets, ip_map=None, mac_map=None, ipv6_map=None, arp_ip_map=None, dns_domain_map=None, tcp_port_map=None, udp_port_map=None):
+def rewrite_packets(
+    packets,
+    ip_map=None,
+    mac_map=None,
+    ipv6_map=None,
+    arp_ip_map=None,
+    dns_domain_map=None,
+    tcp_port_map=None,
+    udp_port_map=None,
+):
     ip_map = ip_map or {}
     mac_map = mac_map or {}
     ipv6_map = ipv6_map or {}

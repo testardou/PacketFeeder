@@ -7,20 +7,13 @@ interface FilterButtonProps {
   onClick: () => void;
 }
 
-export function FilterButton({
-  filter,
-  isSelected,
-  onClick,
-}: FilterButtonProps) {
+export function FilterButton({ filter, isSelected, onClick }: FilterButtonProps) {
   return (
     <Button
       variant={isSelected ? "default" : "outline"}
       size="sm"
       onClick={onClick}
-      className={cn(
-        "h-7 text-xs",
-        isSelected && "bg-primary text-primary-foreground"
-      )}
+      className={cn("h-7 text-xs", isSelected && "bg-primary text-primary-foreground")}
     >
       {filter}
     </Button>

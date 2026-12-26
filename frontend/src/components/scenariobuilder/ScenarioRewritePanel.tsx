@@ -18,9 +18,7 @@ export const ScenarioRewritePanel = ({
   globalRewriteValues,
   getPerPcapRewriteValues,
 }: ScenarioRewritePanelProps) => {
-  const [expandedPcaps, setExpandedPcaps] = useState<Record<number, boolean>>(
-    {},
-  );
+  const [expandedPcaps, setExpandedPcaps] = useState<Record<number, boolean>>({});
 
   const togglePcap = (index: number) => {
     setExpandedPcaps((prev) => ({ ...prev, [index]: !prev[index] }));

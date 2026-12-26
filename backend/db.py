@@ -2,6 +2,7 @@
 Accès à la base de données : SQLAlchemy 2 utilisé directement (sans Flask-SQLAlchemy),
 pour que le worker Celery de l'étape 5 puisse s'en servir sans application Flask.
 """
+
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -21,6 +22,7 @@ class Base(DeclarativeBase):
     Classe mère de tous les modèles (Run...).
     Base.metadata recense leurs tables : c'est ce qu'Alembic compare à la base.
     """
+
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 

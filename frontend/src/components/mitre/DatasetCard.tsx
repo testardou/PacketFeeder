@@ -32,13 +32,9 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
           {dataset.scope.protocol.toUpperCase()}
         </span>
         {dataset.scope.ports && (
-          <span className="text-muted-foreground">
-            Ports: {dataset.scope.ports.join(", ")}
-          </span>
+          <span className="text-muted-foreground">Ports: {dataset.scope.ports.join(", ")}</span>
         )}
-        <span className="text-muted-foreground font-mono">
-          {dataset.file.split("/").pop()}
-        </span>
+        <span className="text-muted-foreground font-mono">{dataset.file.split("/").pop()}</span>
       </div>
     </div>
   );

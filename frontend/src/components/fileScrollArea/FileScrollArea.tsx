@@ -29,11 +29,7 @@ export const FileScrollArea = ({
                 p-1.5 rounded-sm cursor-pointer
                 transition-colors
                 hover:bg-muted
-                ${
-                  selectFile === pcapFile
-                    ? "bg-accent text-accent-foreground"
-                    : ""
-                }
+                ${selectFile === pcapFile ? "bg-accent text-accent-foreground" : ""}
               `}
                 onClick={() => setSelectFile(pcapFile)}
               >

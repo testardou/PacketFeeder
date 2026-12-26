@@ -16,19 +16,12 @@ interface RewriteProviderProps {
   externalValues?: RewriteValues;
 }
 
-export function RewriteProvider({
-  children,
-  externalValues,
-}: RewriteProviderProps) {
-  const [rewriteState, dispatch] = useReducer(
-    rewriteReducer,
-    initialRewriteState,
-  );
+export function RewriteProvider({ children, externalValues }: RewriteProviderProps) {
+  const [rewriteState, dispatch] = useReducer(rewriteReducer, initialRewriteState);
 
   const rewriteValues: RewriteValues = {
     rewrites: rewriteState,
-    setRewrite: (key, values) =>
-      dispatch({ type: "SET", key, payload: values }),
+    setRewrite: (key, values) => dispatch({ type: "SET", key, payload: values }),
   };
 
   const resolvedValues = externalValues ?? rewriteValues;
@@ -36,9 +29,7 @@ export function RewriteProvider({
   const resetRewrites = () => dispatch({ type: "RESET" });
 
   return (
-    <RewriteContext.Provider
-      value={{ rewriteState, rewriteValues: resolvedValues, resetRewrites }}
-    >
+    <RewriteContext.Provider value={{ rewriteState, rewriteValues: resolvedValues, resetRewrites }}>
       {children}
     </RewriteContext.Provider>
   );

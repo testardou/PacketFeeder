@@ -20,10 +20,7 @@ interface UuploadPcapFileProps {
   pcaFilesloading?: boolean;
 }
 
-export const UploadPcapFile = ({
-  files,
-  pcaFilesloading,
-}: UuploadPcapFileProps) => {
+export const UploadPcapFile = ({ files, pcaFilesloading }: UuploadPcapFileProps) => {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [open, setOpen] = useState(false);
@@ -51,9 +48,7 @@ export const UploadPcapFile = ({
   const isFileAlreadyUploaded = file
     ? files?.find((element) => element === file.name) !== undefined
     : false;
-  const isDisabled = Boolean(
-    pcaFilesloading || !file || !file.name || isFileAlreadyUploaded,
-  );
+  const isDisabled = Boolean(pcaFilesloading || !file || !file.name || isFileAlreadyUploaded);
 
   return (
     <Dialog
@@ -69,9 +64,7 @@ export const UploadPcapFile = ({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Upload PCAP File</DialogTitle>
-          <DialogDescription>
-            Select a PCAP file to upload to the server.
-          </DialogDescription>
+          <DialogDescription>Select a PCAP file to upload to the server.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
@@ -86,18 +79,12 @@ export const UploadPcapFile = ({
         </div>
 
         {/* LOADING */}
-        {uploadMutation.isPending && (
-          <p className="text-gray-500">Uploading in progress...</p>
-        )}
+        {uploadMutation.isPending && <p className="text-gray-500">Uploading in progress...</p>}
 
         {/* ERROR */}
-        {isFileAlreadyUploaded && (
-          <p className="text-red-600">This file is already uploaded</p>
-        )}
+        {isFileAlreadyUploaded && <p className="text-red-600">This file is already uploaded</p>}
         {uploadMutation.isError && (
-          <p className="text-red-600">
-            Error during upload: {uploadMutation.error.message}
-          </p>
+          <p className="text-red-600">Error during upload: {uploadMutation.error.message}</p>
         )}
 
         <DialogFooter>

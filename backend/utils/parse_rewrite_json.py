@@ -1,5 +1,6 @@
 import json
 
+
 def parse_rewrite_json(json_string):
     mapping = {}
 

@@ -1,12 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import {
-  ExternalLink,
-  Search,
-  X,
-  ChevronDown,
-  Check,
-  GripVertical,
-} from "lucide-react";
+import { ExternalLink, Search, X, ChevronDown, Check, GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Technique, PcapDataset } from "@/types/mitre";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -53,9 +46,7 @@ export function TechniqueCard({
   const filteredAvailableFilters = useMemo(() => {
     if (!searchQuery.trim()) return availableFilters;
     const query = searchQuery.toLowerCase().trim();
-    return availableFilters.filter((filter) =>
-      filter.toLowerCase().includes(query),
-    );
+    return availableFilters.filter((filter) => filter.toLowerCase().includes(query));
   }, [availableFilters, searchQuery]);
 
   // Filter datasets based on selected filters and search query
@@ -69,9 +60,7 @@ export function TechniqueCard({
       filtered = filtered.filter((dataset) => {
         if (!Array.isArray(dataset.filter)) return false;
         // A dataset must match all selected filters
-        return selectedFilters.every((filter) =>
-          dataset.filter?.includes(filter),
-        );
+        return selectedFilters.every((filter) => dataset.filter?.includes(filter));
       });
     }
 
@@ -130,10 +119,7 @@ export function TechniqueCard({
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        filterDropdownRef.current &&
-        !filterDropdownRef.current.contains(event.target as Node)
-      ) {
+      if (filterDropdownRef.current && !filterDropdownRef.current.contains(event.target as Node)) {
         setIsFilterDropdownOpen(false);
       }
     };
@@ -152,17 +138,11 @@ export function TechniqueCard({
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-lg">
-              {technique.mitre.technique_id}
-            </span>
+            <span className="font-semibold text-lg">{technique.mitre.technique_id}</span>
             <span className="text-muted-foreground">-</span>
-            <span className="font-medium">
-              {technique.mitre.technique_name}
-            </span>
+            <span className="font-medium">{technique.mitre.technique_name}</span>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {technique.description}
-          </p>
+          <p className="text-sm text-muted-foreground">{technique.description}</p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-2 py-1 bg-primary/10 text-primary rounded-md">
               {technique.metadata.domain}
@@ -382,9 +362,7 @@ export function TechniqueCard({
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0 space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-medium text-xs truncate">
-                                  {dataset.name}
-                                </span>
+                                <span className="font-medium text-xs truncate">{dataset.name}</span>
                                 <span
                                   className={cn(
                                     "px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0",
@@ -447,10 +425,7 @@ export function TechniqueCard({
           <p className="text-sm font-medium">Available PCAP Files:</p>
           <div className="space-y-2">
             {pcapData.files
-              .filter(
-                (file: string) =>
-                  file.endsWith(".pcap") || file.endsWith(".pcapng"),
-              )
+              .filter((file: string) => file.endsWith(".pcap") || file.endsWith(".pcapng"))
               .map((file: string) => {
                 const isSelected = selectFile === file;
                 return (
@@ -474,9 +449,7 @@ export function TechniqueCard({
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-sm">{file}</span>
                         {isSelected && (
-                          <span className="text-xs text-primary font-medium">
-                            ✓ Selected
-                          </span>
+                          <span className="text-xs text-primary font-medium">✓ Selected</span>
                         )}
                       </div>
                     </button>
@@ -487,29 +460,26 @@ export function TechniqueCard({
         </div>
       )}
 
-      {technique.variants &&
-        technique.variants.length > 0 &&
-        !technique.datasets && (
-          <div className="space-y-2 pt-2 border-t">
-            <p className="text-sm font-medium">Available Variants:</p>
-            <div className="flex flex-wrap gap-2">
-              {technique.variants.map((variant, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-1 bg-secondary text-secondary-foreground rounded-md text-xs"
-                >
-                  {variant}
-                </span>
-              ))}
-            </div>
+      {technique.variants && technique.variants.length > 0 && !technique.datasets && (
+        <div className="space-y-2 pt-2 border-t">
+          <p className="text-sm font-medium">Available Variants:</p>
+          <div className="flex flex-wrap gap-2">
+            {technique.variants.map((variant, idx) => (
+              <span
+                key={idx}
+                className="px-2 py-1 bg-secondary text-secondary-foreground rounded-md text-xs"
+              >
+                {variant}
+              </span>
+            ))}
           </div>
-        )}
+        </div>
+      )}
 
       {technique.pcaps_path && !technique.datasets && (
         <div className="pt-2 border-t">
           <p className="text-xs text-muted-foreground">
-            <span className="font-medium">PCAP Path:</span>{" "}
-            {technique.pcaps_path}
+            <span className="font-medium">PCAP Path:</span> {technique.pcaps_path}
           </p>
         </div>
       )}

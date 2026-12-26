@@ -1,10 +1,12 @@
 import os
 
-from marshmallow import Schema, fields, validate, validates, ValidationError
 from flask_smorest.fields import Upload
+from marshmallow import Schema, ValidationError, fields, validate, validates
+
 from backend.config import ALLOWED_EXTENSIONS
 from backend.utils.parse_rewrite_json import parse_rewrite_json
 from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM
+
 
 class PcapFilesSchema(Schema):
     files = fields.List(fields.String(), required=True)
@@ -49,10 +51,11 @@ class PacketDetailsSchema(Schema):
 class PacketPayloadSchema(Schema):
     payload = fields.Str(required=True)
 
+
 class PcapUploadSchema(Schema):
     file = Upload(required=True)
 
-    @validates('file')
+    @validates("file")
     def verif_pcap(self, file, **kwargs):
         filename = file.filename
         if not filename:
@@ -74,10 +77,10 @@ class RewriteRulesField(fields.String):
         texte = super()._deserialize(value, attr, data, **kwargs)
         try:
             return parse_rewrite_json(texte)
-        except (ValueError, TypeError, AttributeError):
-            # JSON invalide, règle sans "old"/"new", règle qui n'est pas un objet...
-            # Message générique : jamais le détail de l'exception au client
-            raise ValidationError("Invalid rewrite rules")
+        except (ValueError, TypeError, AttributeError) as error:
+            # Invalid JSON, a rule without "old"/"new", a rule that isn't an object...
+            # Generic message: never the exception's details to the client
+            raise ValidationError("Invalid rewrite rules") from error
 
 
 class PcapRewriteSchema(Schema):
@@ -87,6 +90,3 @@ class PcapRewriteSchema(Schema):
         # Une règle optionnelle par clé du core (ip, mac, arp-ip...).
         # include accepte les noms qui ne sont pas des noms Python valides, comme "arp-ip".
         include = {cle: RewriteRulesField() for cle in REWRITE_KEY_TO_PARAM}
-        
-
-

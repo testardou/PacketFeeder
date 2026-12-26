@@ -1,11 +1,14 @@
 """
 Routes for managing MITRE ATT&CK pcaps.
 """
-import os
+
 import json
+import os
 import re
+
 from flask import current_app, jsonify
 from flask_smorest import Blueprint, abort
+
 from backend.config import ALLOWED_EXTENSIONS
 from backend.pcaps.schemas import PacketDetailsSchema, PacketPayloadSchema, PcapInfoSchema
 from backend.utils.validate_file_path import validate_mitre_file_path
@@ -22,7 +25,7 @@ mitre_bp = Blueprint("mitre", __name__, url_prefix="/api")
 def get_tactics():
     """
     Get list of available tactics.
-    
+
     Returns:
         JSON response with list of tactic files
     """
@@ -33,9 +36,10 @@ def get_tactics():
         tactics_dir = os.path.join(mitre_root, "tactics")
         if not os.path.isdir(tactics_dir):
             return jsonify({"files": []})
-        
+
         tactic_files = sorted(
-            f for f in os.listdir(tactics_dir)
+            f
+            for f in os.listdir(tactics_dir)
             if os.path.isfile(os.path.join(tactics_dir, f)) and f.endswith(".json")
         )
         current_app.logger.info("Found %d tactic files", len(tactic_files))
@@ -62,21 +66,22 @@ def get_tactic(tactic_id):
     try:
         # TODO: remplacé par le schéma @bp.arguments(..., location="path")
         tactic_id = tactic_id.upper().strip()
-        if not re.match(r'^TA\d+$', tactic_id):
+        if not re.match(r"^TA\d+$", tactic_id):
             return jsonify({"error": "Invalid tactic ID format"}), 400
 
         # Le fichier est trouvé dans le dossier (TA0006_credential_access.json) :
         # on n'ouvre jamais un chemin construit à partir de l'URL
         tactics_dir = os.path.join(mitre_root, "tactics")
         tactic_files = sorted(
-            f for f in os.listdir(tactics_dir)
+            f
+            for f in os.listdir(tactics_dir)
             if f.startswith(tactic_id + "_") and f.endswith(".json")
         )
 
         if not tactic_files:
             return jsonify({"error": "Tactic not found"}), 404
 
-        with open(os.path.join(tactics_dir, tactic_files[0]), "r") as f:
+        with open(os.path.join(tactics_dir, tactic_files[0])) as f:
             tactic_data = json.load(f)
 
         return jsonify(tactic_data)
@@ -92,10 +97,10 @@ def get_tactic(tactic_id):
 def get_technique(technique_id):
     """
     Get technique data by ID.
-    
+
     Args:
         technique_id: MITRE technique ID (e.g., T1046)
-    
+
     Returns:
         JSON response with technique data
     """
@@ -106,34 +111,35 @@ def get_technique(technique_id):
         # Security: ensure technique_id is safe
         technique_id = technique_id.upper().strip()
         # Accept format T1234 or T1234.001 (sub-techniques)
-        if not re.match(r'^T\d+(\.\d+)?$', technique_id):
+        if not re.match(r"^T\d+(\.\d+)?$", technique_id):
             return jsonify({"error": "Invalid technique ID format"}), 400
-        
+
         techniques_dir = os.path.join(mitre_root, "techniques")
         if not os.path.isdir(techniques_dir):
             return jsonify({"error": "Techniques directory not found"}), 404
-        
+
         # Find technique file matching the ID
         technique_files = [
-            f for f in os.listdir(techniques_dir)
+            f
+            for f in os.listdir(techniques_dir)
             if f.startswith(technique_id + "_") and f.endswith(".json")
         ]
-        
+
         if not technique_files:
             return jsonify({"error": "Technique not found"}), 404
-        
+
         # Use the first matching file
         technique_file = technique_files[0]
         technique_path = os.path.join(techniques_dir, technique_file)
-        
+
         # Ensure file is within techniques directory
         techniques_dir_real = os.path.realpath(techniques_dir)
         if not os.path.realpath(technique_path).startswith(techniques_dir_real + os.sep):
             return jsonify({"error": "Invalid file path"}), 400
-        
-        with open(technique_path, "r") as f:
+
+        with open(technique_path) as f:
             technique_data = json.load(f)
-        
+
         return jsonify(technique_data)
     except json.JSONDecodeError:
         current_app.logger.error("Invalid JSON in technique file: %s", technique_id)
@@ -147,10 +153,10 @@ def get_technique(technique_id):
 def get_technique_pcaps(technique_id):
     """
     Get PCAP datasets for a specific technique.
-    
+
     Args:
         technique_id: MITRE technique ID
-    
+
     Returns:
         JSON response with list of PCAP datasets (new format) or files (legacy format)
     """
@@ -164,47 +170,55 @@ def get_technique_pcaps(technique_id):
         techniques_dir = os.path.join(mitre_root, "techniques")
 
         technique_files = [
-            f for f in os.listdir(techniques_dir)
+            f
+            for f in os.listdir(techniques_dir)
             if f.startswith(technique_id + "_") and f.endswith(".json")
         ]
-        
+
         if not technique_files:
             return jsonify({"error": "Technique not found"}), 404
-        
+
         technique_path = os.path.join(techniques_dir, technique_files[0])
-        with open(technique_path, "r") as f:
+        with open(technique_path) as f:
             technique_data = json.load(f)
-        
+
         # Check for new format with datasets
         if "datasets" in technique_data and "pcaps" in technique_data["datasets"]:
             datasets = technique_data["datasets"]["pcaps"]
-            current_app.logger.info("Found %d PCAP datasets for technique %s", len(datasets), technique_id)
+            current_app.logger.info(
+                "Found %d PCAP datasets for technique %s", len(datasets), technique_id
+            )
             return jsonify({"datasets": datasets})
-        
+
         # Legacy format: use pcaps_path
         pcaps_path = technique_data.get("pcaps_path", "")
         if not pcaps_path:
             return jsonify({"files": [], "datasets": []})
-        
+
         # Resolve PCAP path relative to PCAPS_ROOT
         if pcaps_path.startswith("/"):
             full_pcaps_path = pcaps_path
         else:
-            stripped = pcaps_path[len("pcaps/"):] if pcaps_path.startswith("pcaps/") else pcaps_path
+            stripped = (
+                pcaps_path[len("pcaps/") :] if pcaps_path.startswith("pcaps/") else pcaps_path
+            )
             full_pcaps_path = os.path.join(pcaps_root, stripped)
-        
+
         if not os.path.isdir(full_pcaps_path):
             current_app.logger.warning("PCAP directory not found: %s", full_pcaps_path)
             return jsonify({"files": [], "datasets": []})
-        
+
         # List PCAP files
         pcap_files = [
-            f for f in os.listdir(full_pcaps_path)
+            f
+            for f in os.listdir(full_pcaps_path)
             if os.path.isfile(os.path.join(full_pcaps_path, f))
             and any(f.lower().endswith(ext) for ext in ALLOWED_EXTENSIONS)
         ]
-        
-        current_app.logger.info("Found %d PCAP files for technique %s", len(pcap_files), technique_id)
+
+        current_app.logger.info(
+            "Found %d PCAP files for technique %s", len(pcap_files), technique_id
+        )
         return jsonify({"files": pcap_files, "path": pcaps_path, "datasets": []})
     except Exception as e:
         current_app.logger.error("Error getting technique PCAPs: %s", str(e))
@@ -290,13 +304,15 @@ def packets_dataset(technique_id, nom):
     for i, pkt in enumerate(packets):
         parsed = parse_packet(pkt, i)
         if parsed:
-            parsed['timestamp'] -= first_timestamp
+            parsed["timestamp"] -= first_timestamp
             packet_details.append(parsed)
 
     return packet_details
 
 
-@mitre_bp.route("/mitre/techniques/<technique_id>/pcaps/<nom>/packets/<int:index>/payload", methods=["GET"])
+@mitre_bp.route(
+    "/mitre/techniques/<technique_id>/pcaps/<nom>/packets/<int:index>/payload", methods=["GET"]
+)
 @mitre_bp.response(200, PacketPayloadSchema)
 def payload_dataset(technique_id, nom, index):
     """
@@ -319,4 +335,3 @@ def payload_dataset(technique_id, nom, index):
         abort(404, message="Packet index out of range")
 
     return {"payload": payload_packet(packets[index])}
-

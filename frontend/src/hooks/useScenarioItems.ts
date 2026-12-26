@@ -1,8 +1,5 @@
 import { useState } from "react";
-import type {
-  ScenarioItem,
-  ScenarioPcapItem,
-} from "@/components/scenariobuilder/types";
+import type { ScenarioItem, ScenarioPcapItem } from "@/components/scenariobuilder/types";
 import type { PcapDataset } from "@/types/mitre";
 
 export function useScenarioItems() {
@@ -49,9 +46,7 @@ export function useScenarioItems() {
 
   const updateSleepDuration = (id: string, duration: number) => {
     setScenarioItems((prev) =>
-      prev.map((item) =>
-        item.id === id && item.type === "sleep" ? { ...item, duration } : item,
-      ),
+      prev.map((item) => (item.id === id && item.type === "sleep" ? { ...item, duration } : item)),
     );
   };
 
