@@ -21,10 +21,13 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - Setup: `sh scripts/setup.sh` (`--cli-only` skips the frontend, `--no-caps` skips setcap); safe to rerun
 - Python deps: `uv add <pkg>` (never `pip install`), locked in `uv.lock`; `uv sync --locked` installs them
 - Backend: `uv run python -m backend` (port 5000). Swagger UI `/swagger-ui`, spec `/openapi.json`
-- Frontend (from `frontend/`): `npm run dev` (port 3000) · `npm run build` · `npm run lint`
+- Frontend (from `frontend/`): `npm run dev` (port 3000) · `npm run build` · `npm run lint` ·
+  `npm run format` (Prettier; `npm run format:check` only checks)
 - Frontend API types (from `frontend/`): `npm run api` (needs backend on 5000) → `frontend/src/types/api-types.ts`
 - Database: `docker compose up -d db` (Postgres on **5433**) · `uv run alembic upgrade head`
 - CLI: `uv run python packetFeeder.py`
+- Python lint and format: `uv run ruff check .` (`--fix` applies the safe fixes) ·
+  `uv run ruff format .` (`--check` only checks)
 - Type check: `uv run mypy` (config in `pyproject.toml`)
 - Tests: none yet (pytest planned)
 
