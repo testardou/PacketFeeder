@@ -1,5 +1,6 @@
-from scapy.all import rdpcap
 import logging
+
+from scapy.all import rdpcap
 
 logger = logging.getLogger(__name__)
 
@@ -7,13 +8,13 @@ logger = logging.getLogger(__name__)
 def read_pcap(file_path):
     """
     Read packets from a PCAP file.
-    
+
     Args:
         file_path: Path to the PCAP file
-        
+
     Returns:
         List of Scapy packets
-        
+
     Raises:
         FileNotFoundError: If the file doesn't exist
         IOError: If the file cannot be read
@@ -26,7 +27,7 @@ def read_pcap(file_path):
     except FileNotFoundError:
         logger.error("PCAP file not found: %s", file_path)
         raise
-    except IOError as e:
+    except OSError as e:
         logger.error("IO error reading PCAP file %s: %s", file_path, str(e))
         raise
     except Exception as e:

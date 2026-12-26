@@ -1,4 +1,5 @@
-from scapy.all import get_if_list, conf
+from scapy.all import conf, get_if_list
+
 
 def get_ifaces():
     default_iface = conf.iface.name

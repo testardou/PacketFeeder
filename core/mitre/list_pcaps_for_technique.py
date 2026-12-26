@@ -12,9 +12,9 @@ def list_pcaps_for_technique(technique_id):
     technique_file_data = None
     for file_path in techniques_dir.glob("*.json"):
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 technique_data = json.load(f)
-        except (json.JSONDecodeError, IOError):
+        except (OSError, json.JSONDecodeError):
             continue
 
         if technique_data.get("mitre", {}).get("technique_id") == technique_id.upper():
@@ -27,10 +27,12 @@ def list_pcaps_for_technique(technique_id):
     pcaps = []
     raw_pcaps = technique_file_data.get("datasets", {}).get("pcaps", [])
     for pcap in raw_pcaps:
-        pcaps.append({
-            "name": pcap.get("name", ""),
-            "description": pcap.get("description", ""),
-            "path": pcap.get("file", ""),
-        })
+        pcaps.append(
+            {
+                "name": pcap.get("name", ""),
+                "description": pcap.get("description", ""),
+                "path": pcap.get("file", ""),
+            }
+        )
 
     return pcaps

@@ -5,6 +5,7 @@ Il ne connaît pas HTTP : pas d'abort, pas de code de statut, pas de formulaire.
 Il reçoit des paramètres explicites et lève des exceptions métier (backend/runs/exceptions.py),
 que la route traduit en réponses HTTP.
 """
+
 import logging
 import os
 
@@ -101,8 +102,10 @@ class RunsService:
                 raise InvalidRange(range_, f"Range {start}-{end} is out of bounds (0-{total - 1})")
             if start > end:
                 raise InvalidRange(range_, f"Start index {start} must be <= end index {end}")
-            logger.info("Filtering: replaying packets %d to %d (%d packets)", start, end, end - start + 1)
-            return packets[start:end + 1]
+            logger.info(
+                "Filtering: replaying packets %d to %d (%d packets)", start, end, end - start + 1
+            )
+            return packets[start : end + 1]
 
         return packets
 

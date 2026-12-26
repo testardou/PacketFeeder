@@ -10,7 +10,6 @@ def print_pcaps_from_technique_table(pcaps, technique_id):
     table.add_column("Name", style="magenta")
     table.add_column("Description", style="green")
     table.add_column("Path", style="yellow", overflow="fold")
-    
 
     for pcap in pcaps:
         table.add_row(

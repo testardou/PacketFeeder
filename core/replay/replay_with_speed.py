@@ -28,7 +28,7 @@ def replay_with_speed(packets, iface, speed=0):
                 send_pcap(pkt, iface=iface)
             except (OSError, ValueError) as e:
                 print(f"\n[Replay] Error sending packet {i} on interface {iface}: {e}")
-                print(f"[Replay] Continuing with next packet...")
+                print("[Replay] Continuing with next packet...")
                 continue
             except Exception as e:
                 print(f"\n[Replay] Unexpected error sending packet {i}: {e}")

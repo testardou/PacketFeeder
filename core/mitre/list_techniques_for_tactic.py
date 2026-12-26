@@ -19,9 +19,9 @@ def list_techniques_for_tactic(tactic_id):
     tactic_file_data = None
     for file_path in tactics_dir.glob("*.json"):
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 tactic_data = json.load(f)
-        except (json.JSONDecodeError, IOError):
+        except (OSError, json.JSONDecodeError):
             continue
 
         if tactic_data.get("mitre", {}).get("tactic_id") == tactic_id.upper():
@@ -41,9 +41,9 @@ def list_techniques_for_tactic(tactic_id):
         # Find files starting with technique_id_
         for file_path in techniques_dir.glob(f"{technique_id_upper}_*.json"):
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     technique_data = json.load(f)
-            except (json.JSONDecodeError, IOError) as e:
+            except (OSError, json.JSONDecodeError) as e:
                 print(f"[Mitre] Warning: Error reading {file_path.name}: {e}", file=sys.stderr)
                 continue
 

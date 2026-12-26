@@ -26,9 +26,7 @@ from core.pcap.read_pcap import read_pcap
 from core.pcap.rewrite_packets import rewrite_packets
 from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM, build_rewrite_kwargs
 
-
 pcaps_bp = Blueprint("pcaps", __name__, url_prefix="/api")
-
 
 
 @pcaps_bp.route("/pcaps", methods=["GET"])
@@ -44,11 +42,12 @@ def get_pcap_files():
         500: If error reading directory
     """
     current_app.logger.info("Get PCAP files request received")
-    upload_folder = current_app.config['UPLOAD_FOLDER']
+    upload_folder = current_app.config["UPLOAD_FOLDER"]
 
     try:
         pcap_files = [
-            f for f in listdir(upload_folder)
+            f
+            for f in listdir(upload_folder)
             if isfile(join(upload_folder, f))
             and any(f.lower().endswith(ext) for ext in ALLOWED_EXTENSIONS)
         ]
@@ -60,7 +59,7 @@ def get_pcap_files():
 
 
 @pcaps_bp.route("/pcaps", methods=["POST"])
-@pcaps_bp.arguments(PcapUploadSchema, location='files')
+@pcaps_bp.arguments(PcapUploadSchema, location="files")
 def upload_pcap_file(files):
     """
     Upload a PCAP file to the server.
@@ -77,7 +76,7 @@ def upload_pcap_file(files):
         500: If upload fails
     """
     current_app.logger.info("Upload request received")
-    upload_folder = current_app.config['UPLOAD_FOLDER']
+    upload_folder = current_app.config["UPLOAD_FOLDER"]
 
     file = files["file"]
 
@@ -92,10 +91,7 @@ def upload_pcap_file(files):
     try:
         file.save(file_path)
         current_app.logger.info("File uploaded successfully: %s", file_path)
-        return jsonify({
-            "message": "File uploaded successfully",
-            "filename": original_name
-        }), 201
+        return jsonify({"message": "File uploaded successfully", "filename": original_name}), 201
     except Exception as e:
         current_app.logger.error("Error saving file: %s", str(e))
         return jsonify({"error": "Error saving file"}), 500
@@ -219,7 +215,7 @@ def details_packets_pcap(nom):
     for i, pkt in enumerate(packets):
         parsed = parse_packet(pkt, i)
         if parsed:
-            parsed['timestamp'] -= first_timestamp
+            parsed["timestamp"] -= first_timestamp
             packet_details.append(parsed)
 
     return packet_details
@@ -286,7 +282,7 @@ def rewrite_pcap_file(form, nom):
         500: If rewrite fails
     """
     current_app.logger.info("Rewrite request received: %s", nom)
-    upload_folder = current_app.config['UPLOAD_FOLDER']
+    upload_folder = current_app.config["UPLOAD_FOLDER"]
 
     # Les règles absentes du formulaire ne sont pas dans le dict
     rewrites = {}
@@ -327,26 +323,17 @@ def rewrite_pcap_file(form, nom):
     except Exception as e:
         current_app.logger.error("Error reading PCAP file: %s", str(e))
         return jsonify({"error": "Error reading PCAP file"}), 500
-    packets = rewrite_packets(
-        packets,
-        **rewrite_kwargs
-    )
+    packets = rewrite_packets(packets, **rewrite_kwargs)
 
     try:
-        writer = PcapWriter(
-            save_path,
-            append=False,
-            sync=False,
-            bufsz=8192
-        )
+        writer = PcapWriter(save_path, append=False, sync=False, bufsz=8192)
         writer.write(packets)
         writer.close()
 
         current_app.logger.info("File rewritten successfully: %s", save_path)
-        return jsonify({
-            "message": "File modified and uploaded",
-            "filename": secure_output_name
-        }), 201
+        return jsonify(
+            {"message": "File modified and uploaded", "filename": secure_output_name}
+        ), 201
     except Exception as e:
         current_app.logger.error("Error writing rewritten PCAP: %s", str(e))
         return jsonify({"error": "Error writing rewritten PCAP file"}), 500

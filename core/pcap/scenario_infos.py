@@ -39,11 +39,13 @@ def scenario_infos(items):
             continue
 
         infos = pcap_infos(packets)
-        per_pcap.append({
-            "index": i,
-            "file_path": item["file_path"],
-            "infos": infos,
-        })
+        per_pcap.append(
+            {
+                "index": i,
+                "file_path": item["file_path"],
+                "infos": infos,
+            }
+        )
 
         all_packets += infos["packet_count"]
         all_bytes += infos["total_bytes"]

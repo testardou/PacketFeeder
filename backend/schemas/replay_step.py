@@ -1,5 +1,6 @@
 from marshmallow import Schema, fields
 
+
 class ReplayStepSchema(Schema):
     message = fields.String(required=True)
     progress = fields.Float(required=True)

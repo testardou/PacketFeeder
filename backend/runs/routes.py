@@ -6,14 +6,14 @@ from backend.runs.schemas import ReplayFormSchema
 from backend.runs.service import RunsService
 from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM
 
-runs_bp = Blueprint('runs', __name__, url_prefix='/api')
+runs_bp = Blueprint("runs", __name__, url_prefix="/api")
 
 # Le service est sans état : une seule instance, partagée par toutes les requêtes
 service = RunsService()
 
 
-@runs_bp.route('/runs', methods=["POST"])
-@runs_bp.arguments(ReplayFormSchema, location='form')
+@runs_bp.route("/runs", methods=["POST"])
+@runs_bp.arguments(ReplayFormSchema, location="form")
 def run(form):
     """
     Start a replay of a PCAP file (realtime, faster or fastest).

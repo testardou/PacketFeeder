@@ -24,9 +24,7 @@ from backend.sockets.realtime import ReplayNamespace
 def _configure_logger(app):
     handler = logging.StreamHandler()
     handler.setLevel(logging.INFO)
-    formatter = logging.Formatter(
-        "[%(asctime)s] %(levelname)s in %(module)s: %(message)s"
-    )
+    formatter = logging.Formatter("[%(asctime)s] %(levelname)s in %(module)s: %(message)s")
     handler.setFormatter(formatter)
 
     # Le handler est posé sur le logger parent "backend" : app.logger ("backend.app") et les
@@ -41,6 +39,7 @@ def _configure_logger(app):
     app.logger.handlers.clear()
     app.logger.info("🔥 LOGGER INITIALIZED")
 
+
 def _ensure_upload_folder_exists(dossier):
     os.makedirs(dossier, exist_ok=True)
 
@@ -54,6 +53,7 @@ def _refuse_foreign_origins(app):
     cross-site request, forms included. Requests without one (curl, npm run api) and
     same-origin ones (Swagger UI) pass. Socket.IO does its own check (cors_allowed_origins).
     """
+
     @app.before_request
     def check_origin():
         origin = request.headers.get("Origin")
@@ -77,7 +77,7 @@ def create_app(config=None):
     CORS(app, origins=app.config["CORS_ORIGINS"])
     _refuse_foreign_origins(app)
 
-    _ensure_upload_folder_exists(app.config['UPLOAD_FOLDER'])
+    _ensure_upload_folder_exists(app.config["UPLOAD_FOLDER"])
     init_db(app)
 
     api = Api(app)
@@ -94,10 +94,7 @@ def create_app(config=None):
     api.register_blueprint(replay_step_bp)
     api.register_blueprint(replay_scenario_bp)
 
-
     socketio.init_app(app, cors_allowed_origins=app.config["CORS_ORIGINS"])
     socketio.on_namespace(ReplayNamespace("/realtime"))
 
     return app
-
-

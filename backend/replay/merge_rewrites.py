@@ -3,8 +3,6 @@ Merge per-pcap and global rewrite maps.
 Global rewrites take priority over per-pcap rewrites on conflict.
 """
 
-
-
 from core.utils.rewrite_params import REWRITE_KEY_TO_PARAM
 
 
@@ -21,19 +19,17 @@ def _parse_rewrite_list(rewrite_list):
     return mapping
 
 
-
-
 def merge_rewrite_maps(per_pcap_raw, global_raw):
     """
-    Merge per-pcap and global rewrite maps.
+     Merge per-pcap and global rewrite maps.
 
-    Both per_pcap_raw and global_raw are dicts with keys like
-   "ip", "mac", etc., each containing a list of {old, new}.
+     Both per_pcap_raw and global_raw are dicts with keys like
+    "ip", "mac", etc., each containing a list of {old, new}.
 
-    Global wins on conflict: {**per_pcap, **global}
+     Global wins on conflict: {**per_pcap, **global}
 
-    Returns dict with keys: ip_map, mac_map, ipv6_map, arp_ip_map,
-    dns_domain_map, tcp_port_map, udp_port_map
+     Returns dict with keys: ip_map, mac_map, ipv6_map, arp_ip_map,
+     dns_domain_map, tcp_port_map, udp_port_map
     """
     per_pcap_raw = per_pcap_raw or {}
     global_raw = global_raw or {}
@@ -47,4 +43,3 @@ def merge_rewrite_maps(per_pcap_raw, global_raw):
             result[param] = merged
 
     return result
-

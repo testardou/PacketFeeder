@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def build_scenario_export(name: str, items: list) -> dict:
@@ -25,19 +25,21 @@ def build_scenario_export(name: str, items: list) -> dict:
             pcap_file = item.get("file_path")
             if not technique_id or not pcap_file:
                 raise ValueError(f"Item {i}: missing 'techniqueId' or 'file_path'")
-            exported_items.append({
-                "type": "pcap",
-                "techniqueId": technique_id,
-                "tacticId": tactic_id,
-                "file_path": pcap_file,
-            })
+            exported_items.append(
+                {
+                    "type": "pcap",
+                    "techniqueId": technique_id,
+                    "tacticId": tactic_id,
+                    "file_path": pcap_file,
+                }
+            )
 
         else:
             raise ValueError(f"Item {i}: unknown type '{item_type}'")
 
     return {
         "version": 1,
-        "date": datetime.now(timezone.utc).isoformat(),
+        "date": datetime.now(UTC).isoformat(),
         "name": name,
         "items": exported_items,
     }

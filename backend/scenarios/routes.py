@@ -1,6 +1,7 @@
 """
 Routes for scenarios: infos of all PCAPs in a scenario, import and export.
 """
+
 import io
 import json
 
@@ -11,7 +12,6 @@ from backend.utils.validate_file_path import validate_file_path_auto
 from core.pcap.export_scenario import build_scenario_export, safe_export_filename
 from core.pcap.import_scenario import resolve_scenario_import
 from core.pcap.scenario_infos import scenario_infos
-
 
 scenarios_bp = Blueprint("scenarios", __name__, url_prefix="/api")
 
@@ -49,13 +49,17 @@ def get_scenario_infos():
             file_path, err = validate_file_path_auto(pcap_file)
             if err:
                 response, status = err
-                return jsonify({"error": f"Item {i}: {response.get_json().get('error', 'invalid file')}"}), status
+                return jsonify(
+                    {"error": f"Item {i}: {response.get_json().get('error', 'invalid file')}"}
+                ), status
             item["file_path"] = file_path
 
         elif item_type == "sleep":
             duration = item.get("duration")
             if duration is None or not isinstance(duration, (int, float)) or duration < 0:
-                return jsonify({"error": f"Item {i}: 'duration' must be a non-negative number"}), 400
+                return jsonify(
+                    {"error": f"Item {i}: 'duration' must be a non-negative number"}
+                ), 400
 
         else:
             return jsonify({"error": f"Item {i}: unknown type '{item_type}'"}), 400
@@ -103,7 +107,9 @@ def import_scenario():
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
-    current_app.logger.info("Import scenario: %d resolved, %d missing", len(result["items"]), len(result["missing"]))
+    current_app.logger.info(
+        "Import scenario: %d resolved, %d missing", len(result["items"]), len(result["missing"])
+    )
     return jsonify(result)
 
 
@@ -143,7 +149,9 @@ def export_scenario():
     buffer = io.BytesIO(json.dumps(content, indent=2).encode("utf-8"))
     buffer.seek(0)
 
-    current_app.logger.info("Export scenario: %d items, filename=%s", len(content["items"]), download_name)
+    current_app.logger.info(
+        "Export scenario: %d items, filename=%s", len(content["items"]), download_name
+    )
 
     return send_file(
         buffer,

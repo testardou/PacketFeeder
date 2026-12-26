@@ -14,9 +14,9 @@ def merge_pcaps(scenario, global_rewrite=None, specifics_rewrite=None):
         if entry["type"] == "sleep":
             current_offset += entry["duration"]
             continue
-        try: 
+        try:
             packets = rdpcap(entry["file_path"])
-        except Exception as error:
+        except Exception:
             print(f"Error: Failed to read PCAP file {entry['file_path']} at index {i}.")
             continue
         if len(packets) == 0:
@@ -27,9 +27,8 @@ def merge_pcaps(scenario, global_rewrite=None, specifics_rewrite=None):
         elif global_rewrite:
             packets = rewrite_packets(packets, **global_rewrite)
         first_ts = float(packets[0].time)
-        for pkt in packets:                                                                                                                                                                                      
-            pkt.time = current_offset + (float(pkt.time) - first_ts)                                                                                                                                             
+        for pkt in packets:
+            pkt.time = current_offset + (float(pkt.time) - first_ts)
             merged_packets.append(pkt)
-        current_offset = float(merged_packets[-1].time)                                                                                                                                                          
-    return merged_packets, current_offset 
-
+        current_offset = float(merged_packets[-1].time)
+    return merged_packets, current_offset

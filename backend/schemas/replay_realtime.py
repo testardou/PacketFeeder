@@ -1,5 +1,6 @@
 from marshmallow import Schema, fields
 
+
 class ReplayRealtimeSchema(Schema):
     packet_count = fields.Int(required=True)
     total_bytes = fields.Int(required=True)

@@ -1,5 +1,6 @@
 import json
 import re
+
 from core.utils.get_technique_dir import get_technique_dir
 
 
@@ -11,13 +12,14 @@ def load_technique(technique_id: str) -> dict:
     """
     technique_id = technique_id.upper().strip()
 
-    if not re.match(r'^T\d+(\.\d+)?$', technique_id):
+    if not re.match(r"^T\d+(\.\d+)?$", technique_id):
         raise ValueError(f"Invalid technique ID format: {technique_id}")
 
     techniques_dir = get_technique_dir()
 
     matches = [
-        f for f in techniques_dir.iterdir()
+        f
+        for f in techniques_dir.iterdir()
         if f.name.startswith(technique_id + "_") and f.name.endswith(".json")
     ]
 
@@ -28,7 +30,7 @@ def load_technique(technique_id: str) -> dict:
     if not str(technique_path).startswith(str(techniques_dir.resolve()) + "/"):
         raise ValueError("Invalid file path")
 
-    with open(technique_path, "r", encoding="utf-8") as f:
+    with open(technique_path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -73,14 +75,16 @@ def resolve_scenario_import(items: list) -> dict:
                     dataset = candidate
                     break
 
-            resolved.append({
-                "type": "pcap",
-                "techniqueId": technique_id,
-                "tacticId": tactic_id,
-                "file_path": pcap_file,
-                "technique": technique_data,
-                "dataset": dataset,
-            })
+            resolved.append(
+                {
+                    "type": "pcap",
+                    "techniqueId": technique_id,
+                    "tacticId": tactic_id,
+                    "file_path": pcap_file,
+                    "technique": technique_data,
+                    "dataset": dataset,
+                }
+            )
 
         else:
             raise ValueError(f"Item {i}: unknown type '{item_type}'")

@@ -1,16 +1,18 @@
 import logging
+
+from flask import current_app, request
+from flask_smorest import Blueprint, abort
+
 from backend.replay.setup_request import setup_request
 from backend.schemas.replay_step import ReplayStepSchema
 from core.pcap.parse_packet import parse_packet
-from core.pcap.payload_packet import payload_packet
 from core.replay.send_pcap import send_pcap
-from flask import request, current_app
-from flask_smorest import Blueprint, abort
 
 logger = logging.getLogger(__name__)
 
 
 replay_step_bp = Blueprint("replay_step", __name__, url_prefix="/api")
+
 
 def calculate_indexes(index, total):
     WINDOW_SIZE = 5
@@ -25,6 +27,7 @@ def calculate_indexes(index, total):
     end = start + WINDOW_SIZE
     return start, end
 
+
 @replay_step_bp.route("/replay-step/", methods=["POST"])
 @replay_step_bp.response(200, ReplayStepSchema)
 def replay_step():
@@ -37,9 +40,7 @@ def replay_step():
 
     start, end = calculate_indexes(index, total)
 
-    parsed_packets = [
-        parse_packet(packets[i], i)
-    for i in range(start, end)]
+    parsed_packets = [parse_packet(packets[i], i) for i in range(start, end)]
 
     try:
         send_pcap(packets[index], iface)
