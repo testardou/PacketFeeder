@@ -53,7 +53,9 @@ def setup_request(request, apply_filter=True):
         packets = read_pcap(file_path)
     except Exception as e:
         current_app.logger.error("Error reading PCAP file: %s", str(e))
-        raise ValueError(f"Error reading PCAP file: {str(e)}")
+        # TODO(exception, #32): Scapy's message reaches the client through the replay routes'
+        # abort(400, message=str(e)); log it only and raise a domain exception instead
+        raise ValueError(f"Error reading PCAP file: {str(e)}") from e
     total_packets = len(packets)
 
     # Filter packets by index or range (only if apply_filter is True)

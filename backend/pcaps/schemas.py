@@ -77,10 +77,10 @@ class RewriteRulesField(fields.String):
         texte = super()._deserialize(value, attr, data, **kwargs)
         try:
             return parse_rewrite_json(texte)
-        except (ValueError, TypeError, AttributeError):
-            # JSON invalide, règle sans "old"/"new", règle qui n'est pas un objet...
-            # Message générique : jamais le détail de l'exception au client
-            raise ValidationError("Invalid rewrite rules")
+        except (ValueError, TypeError, AttributeError) as error:
+            # Invalid JSON, a rule without "old"/"new", a rule that isn't an object...
+            # Generic message: never the exception's details to the client
+            raise ValidationError("Invalid rewrite rules") from error
 
 
 class PcapRewriteSchema(Schema):
