@@ -49,6 +49,9 @@ and on the Project board https://github.com/users/testardou/projects/1.
 - Typing (mypy, gradual): a module joins the strict list in `pyproject.toml` once it is refactored
   and fully typed. No `Any`, written or hidden (`dict`/`list` without type arguments): use a precise
   type, or `object` for an unknown value. A case that really needs `Any`: ask first.
+- A Stop hook (`.claude/hooks/check_changes.py`) formats the changed files when Claude stops, then
+  runs ruff, mypy, ESLint and tsc; errors block until fixed. It sees every change in the working
+  tree, the user's too: an error in a file you didn't change, tell the user instead of fixing it.
 - Code, identifiers, comments and docstrings in English. Existing French comments: leave them
   unless you're already editing that code.
 - Git workflow (branches, issues, PRs, Conventional Commits): follow CONTRIBUTING.md.
