@@ -3,5 +3,19 @@
     "commit": "",
     "pr": "",
     "sessionUrl": false
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_changes.py\"",
+            "timeout": 120,
+            "statusMessage": "Formatting and checking changed files"
+          }
+        ]
+      }
+    ]
   }
 }
