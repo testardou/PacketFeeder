@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from "path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -21,5 +22,11 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  test: {
+    // A fake browser (window, document, DOM) so components render without a real one
+    environment: "jsdom",
+    // Runs before each test file: network guard, jest-dom matchers, DOM cleanup
+    setupFiles: ["./src/test/setup.ts"],
   },
 });
