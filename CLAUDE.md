@@ -31,6 +31,9 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - Type check: `uv run mypy` (config in `pyproject.toml`)
 - Tests: `uv run pytest`. A guard in `tests/conftest.py` refuses the sockets that can send packets
   (`AF_PACKET`, raw IP), so no test can send; tests that really send come with #37
+- Frontend tests (from `frontend/`): `npm test` (Vitest; `npm run test:watch` reruns on change).
+  `src/test/networkGuard.ts` makes fetch, XMLHttpRequest and WebSocket throw, so no unit test
+  uses the network
 
 ## Backlog
 Work is tracked in GitHub issues, one milestone per phase (`0 - Dev setup`, `1 - Core refactor`…),
