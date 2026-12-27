@@ -40,7 +40,7 @@ ignore = ["E501"]
 
 [tool.mypy]
 # Python version: the interpreter running mypy, the venv's (pinned by requires-python above)
-files = ["core", "cli", "backend", "packetFeeder.py"]
+files = ["core", "cli", "backend", "packetFeeder.py", "tests"]
 # No Any: a case that really needs one is discussed first, then marked
 # `# type: ignore[explicit-any]` with the reason
 disallow_any_explicit = true
@@ -52,7 +52,7 @@ ignore_missing_imports = true
 
 # Strict modules: a module joins this list once it is refactored and fully typed
 [[tool.mypy.overrides]]
-module = []
+module = ["tests.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 check_untyped_defs = true
@@ -63,5 +63,6 @@ disallow_any_generics = true
 testpaths = ["tests"]
 # core, cli and backend are imported from the repo root
 pythonpath = ["."]
-# A typo in a marker name is an error, not a silently unknown marker
-addopts = ["--strict-markers"]
+# A typo in a marker name is an error, not a silently unknown marker.
+# pytester: the fixture that runs a separate pytest session (tests of the guard in conftest.py)
+addopts = ["--strict-markers", "-p", "pytester"]
