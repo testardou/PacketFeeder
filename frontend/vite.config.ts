@@ -24,6 +24,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Unit tests only: e2e/ holds the Playwright tests, run by `npm run test:e2e`
+    include: ["src/**/*.test.{ts,tsx}"],
     // A fake browser (window, document, DOM) so components render without a real one
     environment: "jsdom",
     // Runs before each test file: network guard, jest-dom matchers, DOM cleanup
