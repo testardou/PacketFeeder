@@ -23,4 +23,22 @@ export default defineConfig([
       },
     },
   },
+  {
+    // End-to-end tests take `test` from e2e/fixtures.ts: the send guard comes with it
+    files: ["e2e/**/*.spec.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test"],
+              message: "Import test from ./fixtures: it carries the send guard.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
