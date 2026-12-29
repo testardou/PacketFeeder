@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # The actions used in .github/workflows (pinned by commit hash in ci.yml)
+  - package-ecosystem: github-actions
+    directory: /
+    # Its pull requests go to dev, like every other change
+    target-branch: dev
+    schedule:
+      interval: monthly
+    # One pull request for all the actions, instead of one per action
+    groups:
+      actions:
+        patterns: ["*"]
+    # Conventional Commits, and the repo's own label
+    commit-message:
+      prefix: ci
+    labels: [ci]
