@@ -1,4 +1,5 @@
-FROM node:22-alpine
+# Same major version as frontend/.nvmrc
+FROM node:24-alpine
 
 WORKDIR /app
 
