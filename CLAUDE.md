@@ -34,6 +34,11 @@ Features, roadmap and the KVM/OVS lab are documented in README.md — don't dupl
 - Frontend tests (from `frontend/`): `npm test` (Vitest; `npm run test:watch` reruns on change).
   `src/test/networkGuard.ts` makes fetch, XMLHttpRequest and WebSocket throw, so no unit test
   uses the network
+- End-to-end tests (from `frontend/`): `npm run test:e2e` (Playwright; downloads Chromium on first
+  run). Needs the database (`docker compose up -d db`). Starts its own servers, never 5000/3000:
+  backend on 5100 (`tests/e2e_backend.py`: database `packetfeeder_e2e`, PCAPs in
+  `/tmp/packetfeeder-e2e`, no network capabilities), frontend on 3100. `e2e/fixtures.ts` aborts
+  every POST to `/api/runs` and `/api/replay-*`: tests import `test` from `./fixtures`
 
 ## Backlog
 Work is tracked in GitHub issues, one milestone per phase (`0 - Dev setup`, `1 - Core refactor`…),
