@@ -69,7 +69,7 @@ Packet Feeder is composed of a Python backend and CLI, and a web-based frontend.
 - Linux: the setup relies on Linux file capabilities
 - Python 3.13 and [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - `setcap`/`getcap` (Debian/Ubuntu package `libcap2-bin`)
-- Node.js and npm, for the frontend only
+- Node.js 24 (`frontend/.nvmrc`) and npm, for the frontend only
 - Docker, for the database (backend only)
 
 ### Setup
