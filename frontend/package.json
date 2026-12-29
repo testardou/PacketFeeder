@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "pretest:e2e": "playwright install chromium",
     "test:e2e": "playwright test",
     "api": "npx openapi-typescript http://localhost:5000/openapi.json --output src/types/api-types.ts --export-schemas"
   },
